@@ -1,0 +1,138 @@
+
+% $Id: blank.tex,v 2.0 2010-01-05 18:50:50+09 kobayasi Exp $
+% $Date$
+%
+% Mar 21, 2001:  Revision Control Started!!
+%
+% \documentclass[dvipdfmx,a4paper,11pt]{jarticle}
+% 右肩のページ番号の表示で，スラッシュが全角でないといけないと
+% 言われた場合は，以下のように zenslash を付け加えて清書する．%
+%\documentclass[dvipdfmx,a4paper,11pt,zenslash]{jsarticle}
+
+% 日本語・英語以外を使うなら，上の1行の代わりに次の2行を使って，
+% uplatex コマンドで清書する
+\documentclass[dvipdfmx,a4paper,uplatex,11pt]{jarticle}
+% \usepackage[prefernoncjk]{pxcjkcat}
+% \usepackage[prefercjkvar]{pxcjkcat}
+% \usepackage[greek,russian,japanese]{babel}
+% \usepackage[T2A,LGR,T1]{fontenc} % アクセント付きを含むラテン文字用のT1をデフォルトにする
+% \cjkcategory{latn1}{noncjk}
+% 以下のフォント設定もありますが，詳しくなければ，
+% コメントアウトしたままで使ってください．
+%\usepackage[T1]{fontenc}
+%\usepackage{lmodern}
+%コードを書く際の設定を中原さんからパクった
+\usepackage{listings,../jlisting}
+\usepackage{url}
+\usepackage{seqsplit}
+\lstset{
+  basicstyle={\ttfamily},
+  identifierstyle={\small},
+  commentstyle={\smallitshape},
+  keywordstyle={\;small\bfseries},
+  ndkeywordstyle={\small},
+  stringstyle={\small\ttfamily},
+  frame={ltbr},
+  breaklines=true,
+  columns=[l]{fullflexible},
+  numbers=left,
+  xrightmargin=0zw,
+  xleftmargin=3zw,
+  numberstyle={\scriptsize},
+  stepnumber=1,
+  numbersep=1zw,
+  lineskip=-0.5ex
+}
+\usepackage{graphicx} % 画像ファイルを組み込むならコメントを外す
+\usepackage{wrapfig} % 図表の横に文章を流し込むならコメントを外す
+\usepackage{here}
+% \usepackage{bxbase}
+\usepackage{color}
+\usepackage{caption}
+\usepackage{threeparttable}
+\captionsetup[table]{labelsep=period, labelfont=bf, justification=centering, singlelinecheck=off}
+%
+% \usepackage{fireport}               % 卒業研究概要の場合
+% \usepackage[doctor]{fireport}      % 博士論文概要の場合
+\usepackage[master]{fireport}      % 修士論文概要の場合
+% \usepackage[junior]{fireport}      % 専門演習レポートの場合
+%\usepackage[report]{fireport}      % 一般レポートの場合
+%\usepackage[manual]{fireport}      % マニュアル用
+%
+% reportとmanualオプションを
+% nosupervisor オプションともに使用すると，指導教員欄がなくなる
+%
+
+
+\title{抽象構文木を用いた開発者向けDOM-Based XSS対策支援システムの提案}
+\id{21M7116}
+\author{中原 崇}
+\teacher{小林 孝史}
+
+\begin{document}
+\maketitle
+
+\section{はじめに}
+近年，Webページの閲覧は日常的な行為となっており，脆弱なWebページは情報漏えいや改ざんなど重大なインシデントへとつながる恐れがある．特に，Webページの実装を経由して攻撃者が任意のJavaScriptを実行できる脆弱性であるXSS脆弱性が多数報告されており，開発者にはソフトウェアの脆弱性を低減することが求められている．本研究では，XSSの中でもDOM-Based XSSに着目し，開発段階において開発者を支援するDOM-Based XSS脆弱性の検知システムを提案する．ソースコードエディタにおいてリアルタイムに危険な箇所を警告し修正案を提示する．
+
+
+\section{抽象構文木}
+抽象構文木とは，ソースコードを抽象的な木で表現したものである．ソースコードを直接文字列として扱うことに比べ，表記ゆれを考慮しなくてもよいことやノードという単位で位置情報などの情報を保持できるというメリットがある．本研究ではJavaScriptにおける抽象構文木表現のデファクトスタンダードであるESTreeを用いている．ESTree形式の抽象構文木はJSON形式となっており，JavaScript文法に沿ってその役割ごとにノードに分割される．例えば，eval()などの関数の呼び出しを行っているソースコードはCallExpressionというノードに変換される．
+
+\section{先行研究}
+DOM-Based XSSは，ユーザの自由な入力を許す領域から文字列データを生成するJavaScriptのAPIであるSourceと，文字列データを引数として渡すことでDOMに影響を与えたり，文字列データからJavaScriptコードを実行可能なAPIであるSinkとの間にデータフローが存在する場合に発生しうる．
+
+DOM-Based XSS脆弱性の検知手法は，Webページをブラウザ上で実行して解析を行う動的解析とソースコードそのものを解析する静的解析に大別される．動的解析手法として，テイント伝搬の記録\cite{ttxss}やブラウザのセキュリティ機構であるTrusted Typesを用いたデータフローの解析による検知システムが存在するが，ブラウザの改造が必要であったり，動作が低速であるといった課題がある．静的解析手法としては，JavaScriptの構文チェックツールであるESLintを用いたDOM-Based XSS検知システム\cite{esl}が存在するが，Sinkを中心とした解析にとどまり，Sourceを含むデータフローの解析が行われていないため検知率が低いといった課題がある．そこで，本研究では抽象構文木を用いた静的なデータフローの解析によって，DOM-Based XSS脆弱性を検知するシステムを提案する．
+
+\section{提案手法}
+\begin{wrapfigure}[6]{r}{0.55\textwidth}
+  \vspace{-2\baselineskip}
+  \centering
+  \includegraphics[width=0.55\textwidth]{./example-variable.png}
+  \caption{本システムの動作例}
+  \label{vsc}
+\end{wrapfigure}
+
+本研究ではWebページの開発段階において，開発者へDOM-Based XSS脆弱性となりうるソースコードを警告，修正案を提案するシステムを提案する．対応するソースコードエディタにおいてリアルタイムに動作し，ソースコード上の危険な箇所について文字単位で警告することで，開発者に対して危険な実装箇所に気づきを与える（図\ref{vsc}）．JavaScriptソースコードを抽象構文木へ変換し，その情報から危険なAPI呼び出しを行うデータフローを探索することでDOM-Based XSS脆弱性を検知する．
+
+まずSourceの探索を行い，そこで発見されたノードから親ノードや変数，関数を辿っていくことでSinkにたどり着くか確認する．変数の探索と，ノードの種類ごとにSinkの確認などを行う動作が相互再帰することでデータフローを探索する．例えば，関数実行を示すCallExpressionノードの場合，まず誤検知の探索のため予め登録されたサニタイズ関数であるかのチェックを行い，次にSinkの定義と一致するかの確認を行う．Sinkの定義が一致すれば脆弱であると判断する．一致しない場合は，関数の追跡などを行う．その他にも，ノードの種類に応じてSinkであるかの確認や，さらに探索を続けるための情報の取り出し，変数の参照先の探索などを行う．
+
+\section{実験と考察}
+\begin{wraptable}[7]{r}[-3.4cm]{6.8cm}
+  \begin{threeparttable}
+    \vspace{-5mm}
+    \caption{サンプルと検知数}
+    \label{test}
+    \center
+    \begin{tabular}{l|r|r|r|r}
+      \hline
+      \multicolumn{1}{c|}{カテゴリ} & \multicolumn{1}{c|}{サンプル} & \multicolumn{1}{c|}{tpjs2} & \multicolumn{1}{c|}{TT} & \multicolumn{1}{c}{本研究} \\ \hline\hline
+      Address DOM XSS               & 29                               & 26                        & 18                   & 29                         \\ \hline
+      DOM XSS                       & 54                               & 21                         & 39                  & 53                          \\ \hline
+      URL-Based DOM XSS             & 26                               & 22                         & 14                  & 26                          \\ \hline
+      オリジナルサンプル            & 7                                & 1                          & 6                   & 4                          \\\hline
+    \end{tabular}
+  \end{threeparttable}
+\end{wraptable}
+
+本システムにおける検知精度の評価として，脆弱性なWebサイトのサンプルであるFiring Rangeから109サンプルと独自に作成した7サンプルを用いた．既存のテイント伝搬を用いたシステム（tpjs2）とTrusted Typesを用いたシステム（TT）との比較実験を行った．合計116サンプル中tpjs2が70サンプル，TTが77サンプル，本システムが112サンプルを検知し，その他の検知システムと比較して40\%以上の向上が確認できた（表\ref{test}）．また，誤検知精度の実験として，Firing Rangeからの109サンプルを無害化したサンプルに対する検知実験では，全てのサンプルに対して誤検知しないことが確認できた．
+
+\begin{wrapfigure}[8]{r}{0.3\textwidth}
+  \vspace{-2\baselineskip}
+  \centering
+  \includegraphics[width=0.3\textwidth]{./time.jpg}
+  \caption{実行時間}
+  \label{time}
+\end{wrapfigure}
+
+パフォーマンスの実験として，Firing Rangeによる109サンプルの検知にかかる実行時間を計測した．tpjs2が18.2秒，TTが89.2秒，本システムが0.8秒と他のシステムと比較して20倍以上高速に動作することが確認できた．
+
+\section{今後の課題}
+既存の検知システムと比較して検知率の向上及び検知時間の短縮が確認できた一方，検知できていないサンプルが4サンプルほど存在する．その原因は，脆弱性がHTML属性上に存在していることや，文法が対応できていない，動的にSinkとSourceが生成されている，外部ファイルの読み込みに対応していないなどである．それらの対策として，JavaScriptだけではなく，HTMLも抽象構文木へ変換し解析を行うことや，部分的な動的解析との組み合わせが考えられる．また，検知システムの汎用性を確かめるためには，より多くのサンプルの収集や作成が必要である．
+
+\begin{thebibliography}{99}
+  \bibitem{ttxss}RanWang，GuangquanXu，XianjiaoZeng，XiaohongLi，ZhiyongFeng，“TT-XSS: A novel taint tracking based dynamic detection framework for DOM Cross-Site Scripting”，Journal of Parallel and Distributed Computing，Vol.118，Part1，p.100-106，2018
+  \bibitem{esl}{日浦秀侑，金岡晃，“DOM Based XSSを防ぐための開発支援フレームワークの提案とESLintを用いた実装”，情報処理学会研究報告，Vol.2022-SPT-46，No.22，p.1-8，2022}
+\end{thebibliography}
+
+\end{document}

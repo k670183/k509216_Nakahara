@@ -1,0 +1,107 @@
+\chapter{技術解説}
+\section{Node.js}
+Node.js\cite{Nodejs56:online}は，サーバサイドでのJavaScriptコードの実行を可能とするJavaScriptのランタイム環境である．Windows，Mac，Linuxなど様々なプラットフォームに対応しており，複数の異なるプラットフォーム間で共通のJavaScriptコードを実行できるという特徴を持っている．
+本システムはNode.jsが実行できる環境で実行することができる．
+
+Node.jsではネットワーク通信やファイル読み書きなど，様々な機能を持つ標準ライブラリを使用することができる．標準ライブラリに存在しない機能でもnpm\cite{npm}と呼ばれるパッケージ管理システムを利用することで，ユーザによって公開されているライブラリを簡単にインストールし，自身のプログラムで利用できる．
+UbuntuにNode.jsとnpmをインストールする方法をコマンド\ref{aptInstallNode}に示す．
+
+\begin{cmd}{caption=Node.jsとnpmのインストール,label=aptInstallNode}
+$ apt install nodejs npm
+\end{cmd}
+
+\subsection{npmパッケージのインストール}
+npmパッケージのインストールにはコマンド\ref{npminstallPackage}を実行することでインストールができる．コマンド\ref{npminstallPackage}では，サーバを起動することができるserveパッケージのインストールを行っている．
+
+\begin{cmd}{caption=npmパッケージのインストール,label=npminstallPackage}
+$ npm install serve
+\end{cmd}
+
+\subsection{package.json}
+npmを使用して，インストールしたライブラリに依存しているJavaScriptコードを別環境で実行する際にはその都度ライブラリをインストールする必要があるが，package.jsonと呼ばれるファイルを利用することで実行環境を容易に作成することができる．package.jsonの例をソースコード\ref{packagejson}に示す．
+
+\begin{src}{caption=package.jsonの例,label=packagejson}
+{
+  "name": "sample",
+  "version": "1.0.0",
+  "dependencies": {
+    "serve": "14.1.2"
+  }
+}
+\end{src}
+
+ソースコード\ref{packagejson}の2行目のnameプロパティにはプロジェクトの名前を記述する．3行目のversionプロパティには，プロジェクトのバージョンを記述する．4行目から6行目のdependenciesプロパティには依存パッケージの名前とバージョンを記述する．package.jsonの内容をもとにnode\_moduleディレクトリに依存パッケージがインストールされる．ここでは，serveパッケージのバージョン14.1.2が登録されている．
+
+\subsection{npx}
+npxコマンド\cite{npxnpmDo60:online}は予めインストールされていないnpmパッケージを実行できる．npmパッケージはコマンド\ref{npminstallPackage}のように予めインストールする必要があるが，一度のみ使用するといった理由でインストールをしたくない場合，npxコマンドが有効である．コマンド\ref{npx}にnpxを用いて，Webサーバを立ち上げることができるserveパッケージ\cite{servenpm6:online}を実行する方法を示す．予めインストールせずともserveコマンドが実行され，サーバが起動していることがわかる．
+
+\begin{cmd}{caption=npxを用いたnpmパッケージの実行,label=npx}
+$ !\underline{npx serve \return}!
+
+   Serving
+
+   - Local:    http://localhost:3000
+   - Network:  http://172.31.55.37:3000
+\end{cmd}
+
+\section{ESLint}
+ESLint\cite{eslint}は，JavaScript開発者に広く利用されているJavaScriptの構文チェックツールである．ルールにもとづいて，特定の文法や命令の利用を禁止したり，その修正案の提示や自動修正を行う事ができる．内部的には，JavaScriptソースコードがESTree準拠の抽象構文木パーサであるEspree\cite{eslintes42:online}によって抽象構文木へ変換され，その情報を元に静的解析が行われている．ESLintはJavaScriptで実装されており，Node.js上で動作する．
+
+ESLintのインストール方法をコマンド\ref{install-eslint}に示す．--globalオプションによってシステム全体にインストールされる．また，ESLintの動作には設定ファイル（.eslintrc.js）が必要である．.eslintrc.jsの例をソースコード\ref{eslintrc}に示す．2行目から5行目のenvプロパティでは，ESLintにおけるパーサの設定を行っている．ここでは，ブラウザで動作するJavaScriptのグローバル変数（windowなど）を扱うbrowserオプションと，最新のJavaScript仕様であるECMAScript 2022の文法に対応するオプションを有効にしている．6行目のrulesプロパティにルールを追加していく．
+
+\begin{cmd}{caption=ESLintのインストールコマンド,label=install-eslint}
+$ npm install --global eslint
+\end{cmd}
+
+\begin{cmd}{caption=ESLintの設定ファイル（.eslintrc.js）の例,label=eslintrc}
+module.exports = {
+  env: {
+    browser: true,
+    es2022: true,
+  },
+  rules: {},
+};
+\end{cmd}
+
+現時点の最新版であるv8.31のESLintには，290個の組み込みルールが存在している\cite{RulesESL64:online}．その中でも，変数宣言の1種類であるvarを禁止するno-varルールの利用例を説明する．ソースコード\ref{eslintrc}のno-varルールを追加した設定ファイルは\ref{eslintrc-no-var}のようになる．7行目のようにルール名であるno-varをキーとして，その値にルールの警告度合いとしてerrorを指定している．警告度合いには，off（ルールを無効化），warning（警告），error（warningより強い警告）の3種類がある．
+
+\begin{cmd}{caption=no-varルールを追加したESLintの設定ファイル（.eslintrc.js）の例,label=eslintrc-no-var}
+module.exports = {
+  env: {
+    browser: true,
+    es2022: true,
+  },
+  rules: {
+    'no-var': 'error',
+  },
+};
+\end{cmd}
+
+この設定ファイルを用いて，ソースコード\ref{indexJs}のようなindex.jsに対してESLintを実行する様子をコマンド\ref{esl}に示す．4行目によるとソースコード\ref{indexJs}の3行目1列目からvarが使われているということでエラー警告がされている．
+
+
+\begin{src}{caption=ESLintの実行対象（index.js）,label=indexJs}
+let foo = 1;
+const bar = 1;
+var foobar = 1;
+\end{src}
+
+
+\begin{cmd}{caption=ESLintの実行例,label=esl}
+$ eslint index.js
+
+/home/user/sample-project/index.js
+  3:1  error  Unexpected var, use let or const instead  no-var
+
+!$\times$! 1 problem (1 error, 0 warnings)
+\end{cmd}
+
+ESLintは対応したソースコードエディタにおいて，グラフィカルに警告を確認することができる．Microsoftが開発しているソースコードエディタであるVisual Studio Code\cite{VSCODE}では，VS Code ESLint extension\cite{VSCODEES}といった拡張機能を使用することで利用できる．ソースコード上のルール違反となっている箇所に対して，警告度をwarningにしたルールは黄色の波線，errorにしたルールは赤色の波線で警告が行われる（図\ref{fig:vsc}）．
+
+\begin{figure}[tbp]
+  \begin{center}
+    \includegraphics[width=14cm]{04-2/eslint-vscode.png}\\
+    \caption{Visual Studio CodeにおけるESLintの動作例}
+    \label{fig:vsc}
+  \end{center}
+\end{figure}

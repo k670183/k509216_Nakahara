@@ -1,0 +1,47 @@
+This is pBibTeX, Version 0.99d-j0.33 (utf8.euc) (TeX Live 2019/Debian)
+Capacity: max_strings=200000, hash_size=200000, hash_prime=170003
+The top-level auxiliary file: 21M7116_Nakahara.aux
+The style file: junsrt.bst
+Database file #1: Reference.bib
+You've used 45 entries,
+            2270 wiz_defined-function locations,
+            731 strings with 9954 characters,
+and the built_in function-call counts, 8002 in all, are:
+= -- 574
+> -- 90
+< -- 9
++ -- 60
+- -- 15
+* -- 87
+:= -- 706
+add.period$ -- 136
+call.type$ -- 45
+change.case$ -- 44
+chr.to.int$ -- 0
+cite$ -- 45
+duplicate$ -- 583
+empty$ -- 1134
+format.name$ -- 30
+if$ -- 2117
+int.to.chr$ -- 0
+int.to.str$ -- 45
+missing$ -- 4
+newline$ -- 228
+num.names$ -- 5
+pop$ -- 554
+preamble$ -- 1
+purify$ -- 0
+quote$ -- 0
+skip$ -- 492
+stack$ -- 0
+substring$ -- 104
+swap$ -- 108
+text.length$ -- 9
+text.prefix$ -- 0
+top$ -- 0
+type$ -- 0
+warning$ -- 0
+while$ -- 12
+width$ -- 47
+write$ -- 418
+is.kanji.str$ -- 300

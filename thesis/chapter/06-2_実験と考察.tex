@@ -1,0 +1,427 @@
+\chapter{実験と考察}
+
+
+\section{検知精度の実験と考察}
+
+\subsection{正検知精度の実験}
+% tpjs2で具体的に追加したSinkとSourceいれる?
+xss-testの正検知用116サンプルを用いて，正検知精度の実験を行った．テイント伝搬を用いた検知システムであるTainted PhantomJSにSinkとSourceの定義を追加したもの（tpjs2）と井手によるTrusted Typesを用いたシステム（TT）との比較を行った．
+
+
+\subsubsection{Firing Rangeからのサンプル}
+Firing Rangeによるサンプルを用いたAdress DOM XSSカテゴリ（表\ref{address_list}），DOM XSSカテゴリ（表\ref{dom_list}），URL-based DOM XSSカテゴリ（表\ref{Urldom_list}）の結果をそれぞれ示す．109サンプル中tpjs2では69サンプル，TTでは71サンプル，本研究のシステムでは108サンプルの検知が確認できた．
+
+\begin{longtable}{l|l|c|c|c}
+  \caption{Address DOM XSSカテゴリの検知結果}
+  \vspace{-7.5mm}
+  \label{address_list}
+  \\
+  %------ 最初のページの表の最上部 ----
+  \hline
+  \multicolumn{1}{c|}{Source} & \multicolumn{1}{c|}{Sink} & \multicolumn{1}{c|}{tpjs2} & \multicolumn{1}{c|}{TT} & \multicolumn{1}{c}{本研究} \\
+  \hline\hline
+  \endfirsthead
+  %------ 2ページ以降の表の最上部 ----
+  \multicolumn{5}{l}{\small 前ページからの続き}                                                                                            \\
+  \hline
+  \multicolumn{1}{c|}{Source} & \multicolumn{1}{c|}{Sink} & \multicolumn{1}{c|}{tpjs2} & \multicolumn{1}{c|}{TT} & \multicolumn{1}{c}{本研究} \\
+  \hline\hline
+  \endhead
+  %----- ページの表の最下部 --------
+  \hline
+  \multicolumn{5}{r}{\small 表は次ページに続く}                                                                                            \\
+  \endfoot
+  %----- 最終ページの表の最下部 --------
+  \hline\multicolumn{5}{r}{}                                                                                                                  \\
+  \endlastfoot
+  %----------------------------------------------------------------
+  URL                         & document.write            & Yes                        & Yes                     & Yes                        \\
+  URLUnencoded                & document.write            & No                         & No                      & Yes                        \\
+  baseURI                     & document.write            & No                         & Yes                     & Yes                        \\
+  documentURI                 & document.write            & Yes                        & Yes                     & Yes                        \\
+  location                    & location.assign           & Yes                        & No                      & Yes                        \\
+  location                    & document.write            & Yes                        & Yes                     & Yes                        \\
+  location                    & document.writeln          & Yes                        & Yes                     & Yes                        \\
+  location                    & eval                      & No                         & No                      & Yes                        \\
+  location                    & innerHTML                 & Yes                        & Yes                     & Yes                        \\
+  location                    & CreateContextualFragment  & Yes                        & Yes                     & Yes                        \\
+  location                    & location.replace          & Yes                        & No                      & Yes                        \\
+  location                    & setTimeout                & Yes                        & No                      & Yes                        \\
+  location.hash               & location.assign           & Yes                        & Yes                     & Yes                        \\
+  location.hash               & document.write            & Yes                        & Yes                     & Yes                        \\
+  location.hash               & document.writeln          & Yes                        & Yes                     & Yes                        \\
+  location.hash               & eval                      & Yes                        & Yes                     & Yes                        \\
+  location.hash               & formaction                & Yes                        & No                      & Yes                        \\
+  location.hash               & innerHTML                 & Yes                        & Yes                     & Yes                        \\
+  location.hash               & CreateContextualFragment  & Yes                        & Yes                     & Yes                        \\
+  location.hash               & location.replace          & Yes                        & No                      & Yes                        \\
+  location.hash               & jshref                    & Yes                        & No                      & Yes                         \\
+  location.hash               & setTimeout                & Yes                        & Yes                     & Yes                        \\
+  location.hash               & new Function              & Yes                        & No                      & Yes                        \\
+  location.hash               & setAttribute              & Yes                        & Yes                     & Yes                        \\
+  location.hash               & addEventListener          & Yes                        & No                      & Yes                        \\
+  location.hash               & inlineEvent               & Yes                        & Yes                     & Yes                        \\
+  location.href               & document.write            & Yes                        & Yes                     & Yes                        \\
+  location.pathname           & document.write            & Yes                        & No                      & Yes                        \\
+  location.search             & document.write            & Yes                        & Yes                     & Yes                        \\
+\end{longtable}
+
+\begin{longtable}{l|l|c|c|c}
+  \caption{DOM XSSカテゴリの検知結果}
+  \vspace{-7.5mm}
+  \label{dom_list}
+  \\
+  %------ 最初のページの表の最上部 ----
+  \hline
+  \multicolumn{1}{c|}{Source}   & \multicolumn{1}{c|}{Sink} & \multicolumn{1}{c|}{tpjs2} & \multicolumn{1}{c|}{TT} & \multicolumn{1}{c}{本研究} \\
+  \hline\hline
+  \endfirsthead
+  %------ 2ページ以降の表の最上部 ----
+  \multicolumn{5}{l}{\small 前ページからの続き}                                                                                              \\
+  \hline
+  \multicolumn{1}{c|}{Source}   & \multicolumn{1}{c|}{Sink} & \multicolumn{1}{c|}{tpjs2} & \multicolumn{1}{c|}{TT} & \multicolumn{1}{c}{本研究} \\
+  \hline\hline
+  \endhead
+  %----- ページの表の最下部 --------
+  \hline
+  \multicolumn{5}{r}{\small 表は次ページに続く}                                                                                              \\
+  \endfoot
+  %----- 最終ページの表の最下部 --------
+  \hline
+  \multicolumn{5}{r}{}                                                                                                                          \\
+  \endlastfoot
+  document.cookie               & eval                      & No                         & No                      & Yes                        \\
+  document.cookie               & eval\_async               & No                         & No                      & Yes                        \\
+  document.cookie\_set          & document.write            & Yes                        & Yes                     & Yes                        \\
+  document.cookie\_set          & document.write\_async     & No                         & Yes                     & Yes                        \\
+  document.cookie\_set          & innerHTML                 & Yes                        & Yes                     & Yes                        \\
+  document.cookie\_set          & innerHTML\_async          & No                         & Yes                     & Yes                        \\
+  document.cookie\_set          & eval                      & Yes                        & Yes                     & Yes                        \\
+  document.cookie\_set          & eval\_async               & No                         & Yes                     & Yes                        \\
+  dompropagation                & eval                      & No                         & Yes                     & Yes                        \\
+  formSubmission                & document.write            & Yes                        & No                      & Yes                        \\
+  formSubmission                & eval                      & Yes                        & No                      & Yes                        \\
+  formSubmission                & innerHTML                 & Yes                        & No                      & Yes                        \\
+  inputTyping                   & document.write            & No                         & No                      & Yes                        \\
+  inputTyping                   & eval                      & No                         & No                      & Yes                        \\
+  inputTyping                   & innerHTML                 & No                         & No                      & Yes                        \\
+  javascripturi                 & jshref                    & No                         & No                      & No                        \\
+  localStorage[key]           & eval                      & Yes                        & Yes                     & Yes                        \\
+  localStorage[key]           & eval\_async               & No                         & Yes                     & Yes                        \\
+  localStorage.getItem(key)   & document.write            & Yes                        & Yes                     & Yes                        \\
+  localStorage.getItem(key)   & document.write\_async     & No                         & Yes                     & Yes                        \\
+  localStorage.getItem(key)   & innerHTML                 & Yes                        & Yes                     & Yes                        \\
+  localStorage.getItem(key)   & innerHTML\_async          & No                         & Yes                     & Yes                        \\
+  localStorage.getItem(key)   & eval                      & Yes                        & Yes                     & Yes                        \\
+  localStorage.getItem(key)   & eval\_async               & No                         & Yes                     & Yes                        \\
+  localStorage.key              & document.write            & Yes                        & Yes                     & Yes                        \\
+  localStorage.key              & document.write\_async     & No                         & Yes                     & Yes                        \\
+  window.name                   & document.write            & Yes                        & Yes                     & Yes                        \\
+  window.name                   & document.write\_async     & No                         & Yes                     & Yes                        \\
+  window.name                   & innerHTML                 & Yes                        & Yes                     & Yes                        \\
+  window.name                   & innerHTML\_async          & No                         & Yes                     & Yes                        \\
+  window.name                   & eval                      & Yes                        & Yes                     & Yes                        \\
+  window.name                   & eval\_async               & No                         & Yes                     & Yes                        \\
+  postMessage                   & MessageDocumentWriteEval  & No                         & No                      & Yes                        \\
+  postMessage                   & improperOriginwithString  & No                         & No                      & Yes                        \\
+  postMessage                   & improperOriginwithRegExp  & No                         & No                      & Yes                        \\
+  postMessage                   & document.write            & No                         & No                      & Yes                        \\
+  postMessage                   & innerHTML                 & No                         & No                      & Yes                        \\
+  postMessage                   & eval                      & No                         & No                      & Yes                        \\
+  document.referrer             & document.write            & Yes                        & Yes                     & Yes                        \\
+  document.referrer             & document.write\_async     & No                         & Yes                     & Yes                        \\
+  document.referrer             & innerHTML                 & Yes                        & Yes                     & Yes                        \\
+  document.referrer             & innerHTML\_async          & No                        & Yes                     & Yes                        \\
+  document.referrer             & eval                      & No                         & Yes                     & Yes                        \\
+  document.referrer             & eval\_async               & No                         & Yes                     & Yes                        \\
+  sessionStorage[key]         & eval                      & Yes                        & Yes                     & Yes                        \\
+  sessionStorage[key]         & eval\_async               & No                         & Yes                     & Yes                        \\
+  sessionStorage.getItem(key) & document.write            & Yes                        & Yes                     & Yes                        \\
+  sessionStorage.getItem(key) & document.write\_async     & No                         & Yes                     & Yes                        \\
+  sessionStorage.getItem(key) & innerHTML                 & Yes                        & Yes                     & Yes                        \\
+  sessionStorage.getItem(key) & innerHTML\_async          & No                         & Yes                     & Yes                        \\
+  sessionStorage.getItem(key) & eval                      & Yes                        & Yes                     & Yes                        \\
+  sessionStorage.getItem(key) & eval\_async               & No                         & Yes                     & Yes                        \\
+  sessionStorage.key            & document.write            & Yes                        & Yes                     & Yes                        \\
+  sessionStorage.key            & document.write\_async     & No                         & Yes                     & Yes                        \\
+\end{longtable}
+
+\begin{longtable}{l|l|c|c|c}
+  \caption{URL-based DOM XSSカテゴリの検知結果}
+  \vspace{-7.5mm}
+  \label{Urldom_list}
+  \\
+  %------ 最初のページの表の最上部 ----
+  \hline
+  \multicolumn{1}{c|}{Source} & \multicolumn{1}{c|}{Sink}  & \multicolumn{1}{c|}{tpjs2} & \multicolumn{1}{c|}{TT} & \multicolumn{1}{c}{本研究} \\
+  \hline\hline
+  \endfirsthead
+  %------ 2ページ以降の表の最上部 ----
+  \multicolumn{5}{l}{\small 前ページからの続き}                                                                                             \\
+  \hline
+  \multicolumn{1}{c|}{Source} & \multicolumn{1}{c|}{Sink}  & \multicolumn{1}{c|}{tpjs2} & \multicolumn{1}{c|}{TT} & \multicolumn{1}{c}{本研究} \\
+  \hline\hline
+  \endhead
+  %----- ページの表の最下部 --------
+  \hline
+  \multicolumn{5}{r}{\small 表は次ページに続く}                                                                                             \\
+  \endfoot
+  %----- 最終ページの表の最下部 --------
+  \hline
+  \multicolumn{5}{r}{}                                                                                                                         \\
+  \endlastfoot
+  location.hash               & a.href                     & Yes                        & Yes                     & Yes                        \\
+  location.hash               & base.href                  & Yes                        & Yes                     & Yes                        \\
+  location.hash               & document.location          & Yes                        & Yes                     & Yes                        \\
+  location.hash               & embed.src                  & Yes                        & Yes                     & Yes                        \\
+  location.hash               & fetch                      & No                         & Yes                     & Yes                        \\
+  location.hash               & form.action                & Yes                        & Yes                     & Yes                        \\
+  location.hash               & iframe.src                 & Yes                        & Yes                     & Yes                        \\
+  location.hash               & input.formaction           & Yes                        & No                      & Yes                        \\
+  location.hash               & link.href                  & Yes                        & No                      & Yes                        \\
+  location.hash               & object.data                & Yes                        & Yes                     & Yes                        \\
+  location.hash               & param.code.value           & Yes                        & No                      & Yes                        \\
+  location.hash               & param.movie.value          & Yes                        & No                      & Yes                        \\
+  location.hash               & param.src.value            & Yes                        & No                      & Yes                        \\
+  location.hash               & param.url.value            & Yes                        & No                      & Yes                        \\
+  location.hash               & script.href                & Yes                        & Yes                     & Yes                        \\
+  location.hash               & script.src                 & Yes                        & Yes                     & Yes                        \\
+  location.hash               & script.src.partial\_domain & No                         & Yes                     & Yes                        \\
+  location.hash               & script.src.partial\_path   & No                         & Yes                     & Yes                        \\
+  location.hash               & script.src.partial\_query  & No                         & Yes                     & Yes                        \\
+  location.hash               & window.open                & Yes                        & No                      & Yes                        \\
+  location.hash               & xhr.open                   & Yes                        & Yes                     & Yes                        \\
+  location.search             & area.href                  & Yes                        & No                      & Yes                        \\
+  location.search             & button.formaction          & Yes                        & No                      & Yes                        \\
+  location.search             & frame.src                  & Yes                        & No                      & Yes                        \\
+  location.search             & location.assign            & Yes                        & No                      & Yes                        \\
+  location.search             & svg.a                      & Yes                        & No                      & Yes                        \\
+\end{longtable}
+
+\subsubsection{オリジナルのサンプル}
+独自の作成したオリジナルサンプルにおける検知結果を表\ref{original_list}に示す．Sourceはすべてlocation.hashである．tpjs2では1サンプル，TTでは6サンプル，本研究のシステムでは4サンプルの検知が確認できた．
+
+\begin{longtable}{l|l|c|c|c}
+  \caption{オリジナルサンプルの検知結果}
+  \vspace{-7.5mm}
+  \label{original_list}
+  \\
+  %------ 最初のページの表の最上部 ----
+  \hline
+  \multicolumn{1}{c|}{Sink} & \multicolumn{1}{c|}{追加説明} & \multicolumn{1}{c|}{tpjs2} & \multicolumn{1}{c|}{TT} & \multicolumn{1}{c}{本研究} \\
+  \hline\hline
+  \endfirsthead
+  %------ 2ページ以降の表の最上部 ----
+  \multicolumn{5}{l}{\small 前ページからの続き}                                                                                          \\
+  \hline
+  \multicolumn{1}{c|}{Sink} & \multicolumn{1}{c|}{備考} & \multicolumn{1}{c|}{tpjs2} & \multicolumn{1}{c|}{TT} & \multicolumn{1}{c}{本研究} \\
+  \hline\hline
+  \endhead
+  %----- ページの表の最下部 --------
+  \hline
+  \multicolumn{5}{r}{\small 表は次ページに続く}                                                                                          \\
+  \endfoot
+  %----- 最終ページの表の最下部 --------
+  \hline
+  \multicolumn{5}{r}{}                                                                                                                      \\
+  \endlastfoot
+  document.write            & eval関数の中にフローが存在            & No                         & Yes                      & No                         \\
+  eval                      & クラスを経由して発火               & No                         & Yes                      & No                         \\
+  eval                      & importを経由して発火              & No                         & No                      & No                         \\
+  eval                      & Promiseを経由して発火             & No                         & Yes                      & Yes                         \\
+  eval                      & Promise（await）を経由して発火    & No                         & Yes                      & Yes                         \\
+  insertAdjacentHTML        & なし                      & No                         & Yes                     & Yes                        \\
+  outerHTML                 & なし                      & Yes                        & Yes                     & Yes                        \\
+\end{longtable}
+
+\subsection{誤検知精度の実験}
+xss-testのサニタイズされたFiring Rangeによる109サンプルを用いて誤検知精度の実験を行った．tpjs2及びTTでは，サニタイズ関数の検知に対応しておらず，システムが正常に動作しなかったため計測を行っていない．実験結果は表\ref{false-positive}のようになった．109サンプル全てにおいて誤検知しないことが確認された．
+
+\begin{table}[tbp]
+  \centering
+  \caption{誤検知精度の実験結果}
+  \label{false-positive}
+  \begin{tabular}{l|l}
+    \hline
+    \multicolumn{1}{c|}{カテゴリ} & \multicolumn{1}{c}{誤検知数} \\ \hline \hline
+    Address DOM XSS-sanitized               & 0                            \\
+    DOM XSS-sanitized                       & 0                            \\
+    URL-based DOM XSS-sanitized             & 0                            \\
+    \hline
+  \end{tabular}
+\end{table}
+
+\subsection{検知精度の考察}
+正検知の実験では，Firing Rangeによる109サンプル中の108サンプルで検知が確認され，tpjs2及びTTに比べて検知数の改善が確認できた．静的解析によって，イベント処理や条件処理，非同期処理（setTimeoutやPromise）に対応できるようになったことや新たなSinkやSourceに対応したことで検知精度が向上したと考えられる．オリジナルサンプルでは，7サンプル中4サンプルが検知できた．
+
+誤検知の実験では，無害化されたサニタイズサンプル109件に対して全てのサンプルで誤検知しなかった．予め登録されたサニタイズ関数が，フロー上に存在するときは脆弱なフローとして検知しないことが確認できた．
+
+正検知サンプルにおいて検知できなかった4サンプルについて，考えられる原因別に考察する．
+
+\subsubsection{検査対象外の箇所に脆弱性が存在するサンプル}
+Firing Rangeによるサンプルにおいて検知できなかった1サンプルはソースコード\ref{jshref}のようになっている．6行目のa要素のhref属性の値が脆弱な箇所であり，Sinkが25列目からのlocation.hrefでSourceが39列目からのlocation.hrefである．脆弱なコードがHTMLソースコード上に存在しているため，JavaScriptソースコードをパースして解析している本システムではHTMLソースコードの内容を探索しないため検知できなかったと考えられる．
+
+\begin{src}{caption=javascripturi-jshrefサンプル,label=jshref}
+<html>
+  <head>
+    <title>javascript:-URI</title>
+  </head>
+  <body>
+    <a href="javascript:location.href=location.href">Click me to refresh</a>
+  </body>
+</html>
+\end{src}
+
+\subsubsection{静的解析では検知が難しいサンプル}
+オリジナルサンプルである，eval内に脆弱なフローが存在するサンプルのソースコードはソースコード\ref{in-eval-exp}のようになっている．ここでは，8行目のeval関数の引数のなかでSinkであるdocument.write関数によってSource由来の値を含むpayload変数が利用されている．抽象構文木においてはeval内の引数はすべて文字列として扱われ，このような実行時に動的に生成・実行されるようなソースコード内の脆弱性を検知することは静的解析では難しい．
+
+\begin{src}{caption=eval内に脆弱なフローが存在するサンプル,label=in-eval-exp}
+<html>
+  <head>
+    <title>original</title>
+  </head>
+  <body>
+    <script>
+      const payload = decodeURIComponent(location.hash.substr(1));
+      eval(`document.write('${payload}')`);
+    </script>
+  </body>
+</html>
+\end{src}
+
+\subsubsection{外部ファイルを参照するサンプル}
+オリジナルサンプルである，importを経由するサンプルのソースコードはソースコード\ref{import-exp}のようになっている．また，7行目において読み込まれるeval\_import.jsのソースコードをソースコード\ref{eval-import-exp}に示す．このサンプルでは，Sinkであるeval関数を呼び出すevaluate関数がeval\_import.jsにおいて定義され，その関数をソースコード\ref{import-exp}の7行目において読み込んでいる．最終的に9行目において，関数をSource由来の値を含むpayload変数を引数として実行している．
+
+このような外部ファイルを参照するケースに本システムは対応していない．ESLintは1ファイルごとのチェックを行うため，importなどによって外部ファイルの読み込みなどが行われている場合において，その定義をファイルを跨いで追跡することができない．
+
+
+\begin{src}{caption=importを経由するサンプル,label=import-exp}
+<html>
+  <head>
+    <title>original</title>
+  </head>
+  <body>
+    <script type="module">
+      import { evaluate } from './eval_import.js';
+      const payload = decodeURIComponent(location.hash.substr(1));
+      evaluate(payload);
+    </script>
+  </body>
+</html>
+\end{src}
+
+\begin{src}{caption=eval\_import.js,label=eval-import-exp}
+export const evaluate = (payload) => {
+  eval(payload);
+};
+\end{src}
+
+\subsubsection{文法や値の追跡に対応していないサンプル}
+オリジナルサンプルである，クラスを経由するサンプルのソースコードはソースコード\ref{class-exp}のようになっている．Evaluateクラスが存在し，インスタンス化時の引数が10行目のようにvalueメンバ変数に保存され，13行目のようにexecメンバ関数内でSinkであるevalの引数として利用されている．16行目においてEvaluateクラスがSourceに由来するpayload引数でインスタンス化され，17行目でexecメソッドを経由してevalによって実行される．
+
+このようなサンプルにおいて，本システムはクラスを追跡する機能がないため検知することができない．探索の流れとして，まず7行目のSourceであるlocation.hashが検索され，payload変数に格納されていることがわかる．次に，16行目においてpayload変数が利用されてインスタンス化されたものがevaluater変数に格納される．そして，17行目でevaluater.exec関数が実行されるところまでは追跡できるものの，その後関数がSinkであるかのチェックが行われ，Sinkではないため未検知として終了してしまう．検知するためには，クラスの定義を追跡する必要がある．
+
+\begin{src}{caption=クラスを経由するサンプル,label=class-exp}
+<html>
+  <head>
+    <title>original</title>
+  </head>
+  <body>
+    <script>
+      const payload = decodeURIComponent(location.hash.substr(1));
+      const Evaluate = class {
+        constructor(payload) {
+          this.value = payload;
+        }
+        exec() {
+          eval(this.value);
+        }
+      };
+      const evaluater = new Evaluate(payload);
+      evaluater.exec();
+    </script>
+  </body>
+</html>
+\end{src}
+
+% オリジナルサンプルである，Promiseを経由するサンプルのソースコードはソースコード\ref{promise}のようになっている．12行目のgetPayloadプロミスが解決されると，Source由来のpayloadが得られ，evalによって実行されている．getPayloadプロミスでは，9行目のように100ミリ秒後にresolve(payload)が実行され，プロミスがpayloadの値で解決される．
+
+% 本システムでは，まず8行目のlocation.hashが発見され，payload変数に格納されていることがわかる．その後9行目においてpayloadがresolve関数によって利用され，resolve関数がSinkの定義と一致するかの確認が行われるが，一致しないため脆弱性なしとして未検知で終了する．このサンプルを検知するためには，Source由来の値がプロミスの解決値として利用されていることを探索し，そのプロミスが実行されている箇所において解決された値の参照を追跡する必要があると考えられる．Promise（await）を経由するサンプルについても同様である．
+
+% \begin{figure}[H]
+% \begin{src}{caption=Promiseを経由するサンプル,label=promise}
+% <html>
+%   <head>
+%     <title>original</title>
+%   </head>
+%   <body>
+%     <script>
+%       const getPayload = new Promise((resolve) => {
+%         const payload = decodeURIComponent(location.hash.substr(1));
+%         setTimeout(() => resolve(payload), 100);
+%       });
+
+%       getPayload.then((payload) => eval(payload));
+%     </script>
+%   </body>
+% </html>
+% \end{src}
+% \end{figure}
+
+\section{パフォーマンスの実験}
+正検知精度の実験で用いたFiring Rangeによる109サンプルの検知における実行時間を測定した．パフォーマンスの測定に用いたマシンスペックを表\ref{ENVP}に示す．
+
+\begin{table}[tbp]
+  \centering
+  \caption{実験に用いたマシンスペック}
+  \label{ENVP}
+  \begin{tabular}{l|l}
+    \hline
+    \multicolumn{1}{c|}{項目} & \multicolumn{1}{c}{スペック}  \\ \hline \hline
+    OS                        & Ubuntu 20.04.5 LTS x86\_64    \\
+    Kernel                    & 5.15.0-52-generic             \\
+    CPU                       & AMD Ryzen 9 5950X             \\
+    Memory                    & 128743MiB                     \\
+    \hline
+  \end{tabular}
+\end{table}
+
+本システムの実行時間の計測に用いたコマンドをコマンド\ref{cmd:ast-xss-time}に示す．eslintコマンドを用いて複数HTMLファイルのサンプルに対する検知を行っている．標準出力は，ラグを軽減するため廃棄している．
+
+tpjs2の実行時間計測に用いたコマンドをコマンド\ref{cmd:tpjs2-time}に示す．サンプルがホスティングされているURL一覧が格納されたurl-list.txtをcatコマンドで出力し，xargsコマンドによって1行ずつtpjs2システムにURLを渡して実行している．また，標準出力は廃棄している．
+
+TTの実行時間計測に用いたコマンドをコマンド\ref{cmd:tt-time}に示す．tpjs2と同様のurl-list.txtを用いて1行ずつシステムにURLを渡し実行する．また，標準出力は廃棄する．
+
+\begin{cmd}{caption=本システムの計測コマンド,label=cmd:ast-xss-time}
+time eslint xss-test/**/*.html > /dev/null
+\end{cmd}
+
+\begin{cmd}{caption=tpjs2の計測コマンド,label=cmd:tpjs2-time}
+time cat url-list.txt | xargs -I {} -P 1 node tpjs2.js {} > /dev/null
+\end{cmd}
+
+\begin{cmd}{caption=Trusted Typesを用いたシステムの計測コマンド,label=cmd:tt-time}
+time cat url-list.txt | xargs -I {} -P 1 node trusted-types.js {} > /dev/null
+\end{cmd}
+
+\subsection{実行時間の結果と考察}
+実行時間を計測した結果を表\ref{performance}に示す．実行時間はtimeコマンドのrealの値を用いている．本研究のシステムはtpjs2と比較して約21倍，TTと比較して約103倍の高速に動作することが確認できた．
+
+tpjs2やTTは動的な解析しており，サンプルごとにブラウザを起動してJavaScriptを実行し，その時に得られた情報をもとに脆弱性の検知を行っている．一方，本研究のシステムではJavaScriptソースコードを抽象構文木に変換して解析をしている．重たい処理であるブラウザによる実行を行わないため，高速に検知ができていると考えられる．
+
+\begin{table}[tbp]
+  \centering
+  \caption{実行時間の結果}
+  \label{performance}
+  \begin{tabular}{l|r}
+    \hline
+    \multicolumn{1}{c|}{システム} & \multicolumn{1}{c}{実行時間(秒)} \\ \hline \hline
+    tpjs2                         & 18.2563                          \\
+    TT                            & 89.2569                          \\
+    本研究                    &  0.8641                           \\
+    \hline
+  \end{tabular}
+\end{table}
+
+% xss-testの実行時間もいれる?(テストケースごとの)
+% 実行時間と探索数の関係いれる?

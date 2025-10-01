@@ -1,0 +1,641 @@
+\chapter{関連研究}
+
+\section{TT-XSS: A novel taint tracking based dynamic detection framework for DOM Cross-Site Scripting}
+Ran Wangらの研究\cite{WANG2018100}では，テイント伝搬による動的解析を利用したDOM-based XSS検出システム（TT-XSS）を提案している．
+
+\subsection{動機や目的}
+DOM-based XSSの原理は他のものとは異なるため，Reflected XSSやStored XSSの脆弱性を検出する手法は適さない．システムに対して様々な入力を試すファジングと静的解析は，それぞれ高い偽陰性率と高い偽陽性率に悩まされており，動的解析では，より良い結果が得られるものの複雑でコストが高い．また，動的解析では難読化やサードパーティのライブラリによる影響をうけない．
+
+DOMinator\cite{domi}は，FirefoxのJavaScriptエンジンであるSpiderMonkey\cite{SpiderMonkey}を改造して実装された最初のテイント伝搬によるDOM-based XSS検出ツールだが，自動で脆弱性を検知することはできなかった．
+
+\subsection{提案手法及びシステム}
+PhantomJS\cite{PhantomJS}をベースにテイント伝搬の記録を行っている．JavaScriptエンジンであるJavaScriptCore\cite{jscore}とレンダリングエンジンのWebKit\cite{WebKit}に変更を加えている．
+
+システムは以下の3つのステップで構成されている．
+
+\begin{enumerate}
+    \item URLの収集 : 入力されたURL（Webページ）から，呼び出されているURLを抽出
+    \item テイント伝搬の記録 : SinkとSourceのデータフローを検知
+    \item 攻撃シミュレーション : テイント伝搬の結果をもとにペイロードを生成し，ブラウザ上で実行
+\end{enumerate}
+
+\subsubsection{テイント伝搬の記録}
+テイント伝搬を利用して，SinkとSource間のデータフローを解析している．対応しているSink（表\ref{tt-sink}）とSource（表\ref{tt-source}）をそれぞれ示す．解析結果はXML形式で保存される．
+
+\begin{table}[tbp]
+    \begin{minipage}[t]{0.5\textwidth}
+      \begin{center}
+        \caption{TT-XSSが対応するSink}
+        \label{tt-sink}
+        \begin{tabular}{l}
+            \hline
+            \multicolumn{1}{c}{Sink} \\ \hline \hline
+            eval                     \\
+            setTimeOut               \\
+            setInterval              \\
+            innerHTML                \\
+            window.location          \\
+            location.href            \\
+            location.replace         \\
+            document.write           \\
+            document.writeln         \\
+            \hline
+        \end{tabular}
+      \end{center}
+    \end{minipage}
+    %
+    \hfill
+    %
+    \begin{minipage}[t]{0.5\textwidth}
+      \begin{center}
+        \caption{TT-XSSが対応するSource}
+        \label{tt-source}
+        \begin{tabular}{l}
+            \hline
+            \multicolumn{1}{c}{Source} \\ \hline \hline
+            location.return            \\
+            location.href              \\
+            location.pathname          \\
+            location.search            \\
+            location.hash              \\
+            window.name                \\
+            document.documentURI       \\
+            document.referrer          \\
+            document.URL               \\
+            document.cookie            \\
+            \hline
+        \end{tabular}
+      \end{center}
+    \end{minipage}
+  \end{table}
+
+\subsubsection{攻撃シミュレーション}
+まず，Sourceの種類によってURL上でペイロードを挿入する箇所を決定している（表\ref{tt-payload}）．ペイロードを含んだURLをブラウザ上で実行し，アラートダイアログが得られた場合は脆弱性があると判断する．ペイロードは，以下の3種類が定義されている．
+
+\begin{itemize}
+    \item alert();
+    \item $<$svg onload=alert(1)$>$
+    \item javascript:alert()
+\end{itemize}
+
+\begin{table}[tbp]
+    \centering
+    \caption{Sourceとペイロードを挿入する箇所}
+    \label{tt-payload}
+    \begin{tabular}{l|l}
+        \hline
+        \multicolumn{1}{c|}{Source} & \multicolumn{1}{c}{ペイロードの箇所} \\ \hline \hline
+        location.pathname           & http://example.com/ペイロード        \\
+        location.search             & http://example.com?ペイロード        \\
+        その他                      & http://example.com\#ペイロード       \\
+        \hline
+    \end{tabular}
+\end{table}
+
+
+\subsection{実験結果}
+XSS脆弱性のあるサンプルWebページ集であるFiring Range\cite{firingrange}のうち55サンプルに対して実験を行っている．また，Webアプリケーションのセキュリティテストソフトウェアである，Acunetix Web Vulnerability Scanner 10.0（AWVS 10.0）と比較実験を行っている．テイント伝搬による結果は表\ref{tt-kekka}のように1.8\%の向上が見られた．
+
+\begin{table}[tbp]
+    \centering
+    \caption{テイント伝搬での検知結果}
+    \label{tt-kekka}
+    \begin{tabular}{l|r|r}
+        \hline
+        \multicolumn{1}{c|}{Sourceの種類} & \multicolumn{1}{c|}{TT-XSS} & \multicolumn{1}{c}{AWVS 10.0} \\ \hline \hline
+        LocationHash                      & 4                           & 8                             \\
+        Location                          & 3                           & 0                             \\
+        Cookies                           & 2                           & 0                             \\
+        Referrer                          & 2                           & 3                             \\
+        WindowName                        & 0                           & 3                             \\
+        LocalStorage                      & 0                           & 0                             \\
+        PostMessage                       & 0                           & 0                             \\
+        EventTriggering                   & 0                           & 0                             \\
+        Others                            & 5                           & 1                             \\
+        \hline
+        合計                              & 17                          & 16                            \\
+        \hline
+    \end{tabular}
+\end{table}
+
+攻撃シュミレーションによって確認ができた数は表\ref{tt-fire}のようになっている．AWVS 10.0には，攻撃シュミレーションによって発火の確認を行う機能は存在しない．
+
+\begin{table}[tbp]
+    \centering
+    \caption{攻撃シュミレーションによって検知された数}
+    \label{tt-fire}
+    \begin{tabular}{l|r|r}
+        \hline
+        \multicolumn{1}{c|}{ケース}    & \multicolumn{1}{c|}{TT-XSS} & \multicolumn{1}{c}{AWVS 10.0} \\ \hline \hline
+        テイント伝搬での検知数         & 17                          & 16                            \\
+        攻撃シュミレーションでの検知数 & 5                           & 0                             \\
+        \hline
+    \end{tabular}
+\end{table}
+
+\subsection{課題}
+この手法には，実際にWebサイト上に設置されているJavaScriptコードを実行してデータフローの情報を収集していることから，発見されたデータフローは確実に存在しているという特徴がある．一方で，Webブラウザのソースコードに修正を加えることでフローの解析を実現しているため，元となるWebブラウザ向けに配信されたアップデートを，修正を加えたWebブラウザに適用しようとすると，ソースコードの変更箇所の衝突を修正するための作業を必要とする可能性があるという課題がある．また，データフローの解析は実行された範囲にあるものに限られることから，Webページに存在するすべてのデータフローを網羅することが難しいという課題がある．
+
+\section{Tainted PhantomJS}
+Tainted PhantomJS\cite{tpjs}はneraliuらによって作成されたDOM-based XSS検知システムである．
+
+\subsection{動機や目的}
+従来のXSS（Reflected XSSやStored XSS）は，HTTPリクエスト/レスポンスを確認することで検知できたが，DOM-based XSSはクライアント側のブラウザで攻撃が完結するため，サーバ側へ痕跡が残らない．サーバのアクセスログを確認することやサーバからのレスポンスを元にDOM-based XSSを検知することは難しい．
+
+そのため，JavaScriptの実行フローを解析する必要があるが，人の手でその流れを追うのには多くの労力が必要となる．その解決策として自動化されたDOM-based XSS検知システムを提案している．
+
+\subsection{システム}
+テイント伝搬を記録しSinkとSourceのデータフローを確認することで，DOM-based XSSを検知している．テイント伝搬とは，特定の変数にタグをつけることで，それがどのような関数に使われたかなどを追跡する手法である．
+
+ヘッドレスブラウザであるPhantomJS\cite{PhantomJS}がベースとなっている．PhantomJSでは，JavaScriptエンジンとしてSafariなどでも利用されているJavaScriptCore\cite{jscore}を採用している．
+
+Tainted PhantomJSでは，表\ref{tpjs-sink}に示すSinkと表\ref{tpjs-source}に示すSourceに対応している．
+
+
+\begin{table}[tbp]
+    \begin{minipage}[t]{0.5\textwidth}
+        \begin{center}
+            \caption{Tainted PhantomJSが対応するSink}
+            \label{tpjs-sink}
+            \begin{tabular}{l}
+                \hline
+                \multicolumn{1}{c}{Sink} \\ \hline \hline
+                document.write           \\
+                document.writeln         \\
+                HTML element's innerHTML \\
+                HTML element's innerText \\
+                HTML element's outerHTML \\
+                HTML element's outerText \\
+                window.location          \\
+                window.name              \\
+                \hline
+            \end{tabular}
+        \end{center}
+    \end{minipage}
+    %
+    \hfill
+    %
+    \begin{minipage}[t]{0.5\textwidth}
+        \begin{center}
+            \caption{Tainted PhantomJSが対応するSource}
+            \label{tpjs-source}
+            \begin{tabular}{l}
+                \hline
+                \multicolumn{1}{c}{Source} \\ \hline \hline
+                document.location          \\
+                document.URL               \\
+                document.documentURI       \\
+                document.baseURI           \\
+                document.cookie            \\
+                document.referer           \\
+                location                   \\
+                location.href              \\
+                location.search            \\
+                location.hash              \\
+                location.pathname          \\
+                HTML input.value           \\
+                HTML textarea.value        \\
+                String object              \\
+                \hline
+            \end{tabular}
+        \end{center}
+    \end{minipage}
+\end{table}
+
+
+\subsection{課題}
+Tainted PhantomJSは2013年時点の PhantomJSをフォークして作られているためJavaScriptエンジンが古く，大きな変更が加えられたECMAScript 2015以降のJavaScriptを使用する近年のWebページにおいてParse ErrorやReference Errorとなり記録に失敗する．フォーク元であるPhantomJSも個人の力では最新のエンジンに追従することが難しくなったことを理由に2016年で開発を終了している\cite{TPJ2}．また，対応しているSinkとSourceの種類が少なく，非同期処理に対応できていない．
+
+% \section{テイント伝播を用いたDOM-BasedXSS脆弱性検知手法の提案}
+% 長尾の研究\cite{NAG}では，WebページにDOM-Based XSSの脆弱性が含まれるかどうかをテイント伝搬によって検知する手法を提案している．まずテイント伝搬によってJavaScriptの実行フロー解析を行う．そこで検知されたDOM-based XSSを引き起こされると思われるSourceに対してペイロードを挿入し，複数ブラウザにおいて実際に発火するか確認を行っている（攻撃シミュレーション）．
+
+% \begin{figure}[tbp]
+%     \begin{center}
+%         \includegraphics[scale=1.1]{03/nagao.pdf}\\
+%         \caption{長尾によるシステムのフローチャート}
+%         \label{fig:NAG}
+%     \end{center}
+% \end{figure}
+
+
+% \subsection{動機や目的}
+% Tainted PhantomJSでは，検知できるSinkとSourceの種類が少ないため検知できないDOM-based XSSがある．
+
+% Ran Wangらの研究における攻撃シミュレーションでは，URLにペイロードを挿入するのみでCookieなどその他の種類のSourceから引き起こされるXSSの検知ができない．また，攻撃シミュレーションの環境が単一ブラウザのみで他ブラウザでの検証が行えていない．
+
+
+% \subsection{提案手法及びシステム}
+% 新たにSinkとSourceを追加したTainted PhantomJS（tpjs2）を利用してSinkとSourceのフローを検出する．そこで得られたSinkとSourceを元に，ペイロードを指定して攻撃シミュレーションを行っている（図\ref{fig:NAG}）．
+
+% \subsubsection{テイント伝搬の記録}
+% テイント伝搬の記録では，JavaScriptでユーザ入力を許す領域からの文字列を受け取るAPIをSource，引数をもとにDOMの変更やスクリプトを実行するAPIをSinkと分類し，WebページのJavaScriptからSourceを発見するとその文字列に対してテイントタグを付与する．次にSinkの引数にそのSourceが使われるとテイント伝搬が記録される．
+
+% tpjs2では，Tainted PhantomJSに対して新たに23種類のSinkと4種類のSourceが追加されている．追加されているSink（表\ref{tpjs2-sink}）とSource（表\ref{tpjs2-source}）を以下に示す．
+
+
+% \begin{table}[tbp]
+%     \centering
+%     \caption{tpjs2に追加されたSink}
+%     \label{tpjs2-sink}
+%     \begin{tabular}{l}
+%         \hline
+%         \multicolumn{1}{c}{Sink}       \\ \hline
+%         eval                           \\
+%         new\_Function()                \\
+%         window.open                    \\
+%         location.replace               \\
+%         location.assign                \\
+%         xhrObject.open                 \\
+%         setTimeout                     \\
+%         anyElement.setAttribute        \\
+%         anyElement.setAttributeNS      \\
+%         anchorElement.href             \\
+%         areaElement.href               \\
+%         baseElement.href               \\
+%         buttonElement.formAction       \\
+%         embedElement.href              \\
+%         formElement.href               \\
+%         frameElement.src               \\
+%         iframeElement.href             \\
+%         inputElement.formAction        \\
+%         linkElement.href               \\
+%         objectElement.data             \\
+%         paramElement.value             \\
+%         scriptElement.href             \\
+%         range.createContextualFragment \\
+%         \hline
+%     \end{tabular}
+% \end{table}
+
+
+% \begin{table}[tbp]
+%     \centering
+%     \caption{tpjs2に追加されたSource}
+%     \label{tpjs2-source}
+%     \begin{tabular}{l}
+%         \hline
+%         \multicolumn{1}{c}{Source} \\ \hline
+%         anyStorage.key             \\
+%         window.name                \\
+%         inputElement.value         \\
+%         localStorage.getItem       \\
+%         \hline
+%     \end{tabular}
+% \end{table}
+
+
+% \subsubsection{攻撃シミュレーション}
+% Chrome，Firefox，Safari，Internet Exploler，Edgeの5種類のブラウザで攻撃シミュレーションを行う．SinkとSourceの種類に応じてペイロードとそれを埋め込む箇所を設定し，ブラウザ上でそのペイロードによってalert()が実行されればDOM-based XSSとして報告する．
+
+% まず，Sinkの種類によってペイロードを決定する．Sinkは以下の4種類に大別され，さらに表\ref{tpjs2-payload}のようなSinkの分類に応じてペイロードを決定する．
+
+% \begin{itemize}
+%     \item Document Sink : document系
+%     \item Location Sink : location系
+%     \item Execution Sink : evalなど
+%     \item XHR Sink : fetch/xhr API
+% \end{itemize}
+
+
+% \begin{table}[tbp]
+%     \centering
+%     \caption{Sinkの種類と設定するペイロード}
+%     \label{tpjs2-payload}
+%     \begin{tabular}{l|l|l}
+%         \hline
+%         \multicolumn{1}{c|}{Sinkの種類} & \multicolumn{1}{c|}{Sinkの例} & \multicolumn{1}{c}{ペイロード}            \\ \hline \hline
+%         Document Sink 1                 & document.write                & $<$script$>$alert();$<$/script$>$         \\
+%         Document Sink 2                 & element.innerHTML             & $<$img src=”” onerror=”alert()” /$>$      \\
+%         Location Sink 1                 & a.href                        & javascript:alert();                       \\
+%         Location Sink 2                 & iframe.src                    & http://localhost:8080/expl.html           \\
+%         Location Sink 3                 & script.src                    & http://localhost:8080/exploit.js          \\
+%         Execution Sink                  & eval                          & alert();                                  \\
+%         XHR Sink                        & fetch                         & http://localhost:8080/xhr\_injection.html \\
+%         \hline
+%     \end{tabular}
+% \end{table}
+
+% expl.html（ソースコード\ref{expl}），exploit.js（ソースコード\ref{exp}），xhr\_injection.html（ソースコード\ref{xhr}）のソースコードを以下に示す．
+
+% \begin{src}{caption=expl.html,label=expl}
+% <script> alert(); </script>
+% \end{src}
+
+% \begin{src}{caption=exploit.js,label=exp}
+% alert();
+% \end{src}
+
+% \begin{src}{caption=xhr\_injection.html,label=xhr}
+% <img src="" onerror="alert()" />
+% \end{src}
+
+% 次に，Sourceの種類によってペイロードを埋め込む箇所を決定する．Sourceを2種類に大別している．Indirect Sourceでは，さらに2種類に別れ，それぞれに適した箇所へペイロードを設定している．
+
+% \begin{table}[tbp]
+%     \centering
+%     \caption{Sourceの種類とペイロードを設定する箇所}
+%     \begin{tabular}{l|l|l}
+%         \hline
+%         \multicolumn{1}{c|}{Sourceの種類} & \multicolumn{1}{c|}{Sourceの例} & \multicolumn{1}{c}{ペイロードを設定する箇所} \\ \hline \hline
+%         Direct Source                     & location.hash                   & URL                                          \\
+%         Indirect Source 1                 & document.cookie                 & 各ストレージ内                               \\
+%         Indirect Source 2                 & document.referrer               & Refererヘッダー                              \\
+%         \hline
+%     \end{tabular}
+% \end{table}
+
+
+% \subsection{実験結果}
+% XSS脆弱性のあるサンプルWebページ集であるFiring Range\cite{firingrange}のうち71サンプルに対して実験を行っている．
+
+% \subsubsection{テイント伝搬の結果}
+% 6サンプルにおいて，検出されなかった．それらのSourceとSinkの組み合わせは以下の表のようになる．検知されなかった理由として，テイント伝搬を行うためのルールが定義されていなかったこと，JavaScriptエンジンが非対応のAPIであったことが挙げられている．
+
+% \begin{table}[tbp]
+%     \centering
+%     \caption{テイント伝搬で検知されなかった組み合わせ}
+%     \begin{tabular}{l|l}
+%         \hline
+%         \multicolumn{1}{c|}{Source} & \multicolumn{1}{c}{Sink} \\ \hline \hline
+%         location.hash               & fetch                    \\
+%         document.baseURI            & document.write           \\
+%         document.URLUnencoded       & document.write           \\
+%         postMessage                 & eval                     \\
+%         postMessage                 & document.write           \\
+%         postMessage                 & innerHTML                \\
+%         \hline
+%     \end{tabular}
+% \end{table}
+
+% \subsubsection{攻撃シミュレーションの結果}
+% テイント伝搬でフローが発見されたサンプルのうち，攻撃シミュレーションで発火しなかったものは4サンプルある．検知されなかった理由として定義したペイロードが有効でなかったことが考察として挙げられている．
+
+% \begin{table}[tbp]
+%     \centering
+%     \caption{攻撃シミュレーションで検知されなかった組み合わせ}
+%     \begin{tabular}{l|l}
+%         \hline
+%         \multicolumn{1}{c|}{Source} & \multicolumn{1}{c}{Sink} \\ \hline \hline
+%         location.hash               & addEventListener         \\
+%         location.hash               & inline event             \\
+%         location.hash               & window.open              \\
+%         location.hash               & param.value              \\
+%         \hline
+%     \end{tabular}
+% \end{table}
+
+% \subsection{課題}
+% 長尾のシステムではテイント伝搬の記録にTainted PhantomJSを使用しているが，これは2013年時点の PhantomJSをフォークして作られているためJavaScriptエンジンが古く，大きな変更が加えられたECMAScript 2015以降のJavaScriptを使用する近年のWebページにおいてParse ErrorやReference Errorとなり記録に失敗する．フォーク元であるPhantomJSも個人の力では最新のエンジンに追従することが難しくなったことを理由に2016年で開発を終了している\cite{TPJ2}．
+
+% また，先行研究では動的解析用いておりJavaScriptエンジンによって実行された箇所のみがXSS検知動作の対象となっている．そのため，常にソースコード全体が走査されるとは限らず，イベントをトリガとするXSSについて検知漏れを起こすケースが存在する．
+
+% さらに，最終的に対象のWebページにおいてXSSが検知されたかどうかの2値のみを報告するため，ターゲットユーザとユースケースが不明瞭となっている．
+
+\section{Untrusted Types}
+Untrusted Types\cite{Untrusted_Types}は，DOM-Based XSSの発見を目的として，Google Chrome向けに拡張機能としてFiledescriptorによって開発されたツールである．このツールをWebブラウザ上で有効化すると，解析対象のWebサイトにおいて，Trusted TypesのデフォルトポリシーによってSinkとなるAPIにフックし，引数として渡された文字列の監視を始める．利用者がツール上で設定した\verb|d0mxss|のような任意の文字列が，SinkとなるAPIに引数として渡されると，Webブラウザの開発者ツール上にどのSinkが利用されたかという情報が出力される（図\ref{fig:02_untrusted-types.png}）．
+
+\begin{figure}[tbp]
+    \centering
+    \includegraphics[width=12cm]{03/untrusted-types.png}
+    \caption{Untrusted Typesにおけるログの出力例}
+    \label{fig:02_untrusted-types.png}
+\end{figure}
+
+Untrusted TypesはWebブラウザのソースコードの改変によらず，拡張機能として実装されているために，ツールの導入や利用，アンインストールが容易であるという特徴がある．一方で，GETパラメータやフォームへの入力といった操作や，ログの確認による脆弱性があるかの判断はツールの利用者が手作業で行う必要があり，負担が大きいという課題がある．
+
+\section{Trusted Typesを用いたデータフローの解析によるDOM-Based XSS脆弱性検知手法の提案}
+井手による研究\cite{TT}では，Trusted Typesのデフォルトポリシーを用いてDOM-Based XSS脆弱性を検知する手法を提案している．
+
+\subsection{動機や目的}
+DOM-Based XSSの検知手法として，改造したブラウザを用いてテイント伝搬を行うシステムが存在するが，ブラウザを改変しているためメンテナンスのコストが高いという課題があった．そこで，ブラウザのセキュリティ機構であるTrusted Typesを用いた，ブラウザやJavaScriptエンジンを改変する必要のない動的な検知システムを提案している．
+Trusted Typesを用いたDOM-Based XSSの調査ツール（Untrusted Types）が存在するが，脆弱性の発見に有用な情報は提示するものの自動検出はできないという課題があった．
+
+\subsection{Trusted Types}
+Trusted Types\cite{TrustedT89:online}はブラウザが文字列を文字列以外の型として扱うSinkに対して，開発者に型の変換を強制するセキュリティ機能であり，W3C（World Wide Web Consortium）\cite{W3C}によって仕様が策定されている．
+
+Trusted Typesが利用できる環境では，TrustedHTML，TrustedScript，TrustedScriptURLの3つのTrusted Type型が追加されている．Sinkを実行するためには引数や代入する値が引数の種類に対応するTrusted Type型である必要がある．対応したTrusted Type型以外の値が引数や代入する値として与えられた場合は例外が発生し，Sinkを実行することはできない．文字列をTrusted Type型に変換するためにはポリシーと呼ばれるメソッドを呼び出す必要がある．3種のTrusted Type型とその説明を表\ref{trustedTypesTable}に示す．
+
+\begin{table}[tbp]
+    \centering
+    \caption{Trusted Type型の種類と説明}
+    \label{trustedTypesTable}
+    \begin{tabular}{l|l}
+        \hline
+        \multicolumn{1}{c|}{Trusted Type型} & \multicolumn{1}{c}{説明}                            \\ \hline\hline
+        TrustedHTML                             & 引数がHTMLとして解釈され出力されるSinkに対応        \\ \hline
+        TrustedScript                           & 引数がJavaScriptコードとして実行されるSinkに対応    \\ \hline
+        TrustedScriptURL                        & 引数がJavaScriptコードを返すURLを意味するSinkに対応 \\ \hline
+    \end{tabular}
+\end{table}
+
+% // [] Trusted Typesが対応するSinkとSourceの一覧いれる?
+
+\subsubsection{Trusted Typesのデフォルトポリシー}
+デフォルトポリシーはTrusted Typesの機能の一つで，特殊なポリシーを定義することで自動的に引数を検証し，安全な型に変換するものである．
+デフォルトポリシーを設定したコードをソースコード\ref{TrustedTypesSample}に示す．4行目から6行目でmeta要素でTrusted Typesを有効化している．trusted-typesディレクティブには，値としてポリシー名を記述する．今回は12行目でdefaultという名前のポリシーを設定しているためdefaultと記述している．11行目から15行目でTrusted Typesのデフォルトポリシーを定義している．17行目のelement.innerHTMLへの代入時に自動的にデフォルトポリシーが実行され，14行目のconsole.logが実行される（図\ref{dev}）．
+
+\begin{src}{caption=Trusted Typesのデフォルトポリシーを設定した例,label=TrustedTypesSample}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta http-equiv="Content-Security-Policy" content="require-trusted-types-for 'script';
+    trusted-types default">
+</head>
+<div id="html">sample</div>
+
+<body>
+  <script>
+    trustedTypes.createPolicy("default", {
+      createHTML: (string, types) => {
+        console.log(string)
+        return string;
+      }
+    });
+    let element = document.getElementById("html");
+    element.innerHTML = "hello";
+  </script>
+</body>
+\end{src}
+
+\begin{figure}[tbp]
+    \begin{center}
+        \includegraphics[width=10cm]{03/Trusted-Types-console.png}
+        \caption{デフォルトポリシーが実行された様子}
+        \label{dev}
+    \end{center}
+\end{figure}
+
+\subsection{提案手法及びシステム}
+井手のシステムのフローチャートを図\ref{IdeFlow}に示す．大きく分けてXSS脆弱性が存在する可能性があるデータフローを検知する段階と，発見したデータフローにおいてXSSの発火を確認する攻撃シミュレーションの二段階で構成されている．
+
+\begin{figure}[tbp]
+    \begin{center}
+        \includegraphics[width=13cm]{03/IdeFlow.drawio.pdf}
+        \caption{井手のシステムのフローチャート}
+        \label{IdeFlow}
+    \end{center}
+\end{figure}
+
+\subsubsection{データフローの検知}
+Truested TypesがSinkをフックすることを利用して，SourceからSinkへのデータフローを検知している．まず，データフロー検知を行う準備としてSourceに一意の文字列を付与する．
+
+次にTrusted Typesのデフォルトポリシーを用いて，Sinkに値が流れてきた際にその値を確認する処理を設定する．
+
+最後に，対象のWebページをブラウザで開くことでTrusted Typesを実行し，データフローの検知を行う．SinkとなるAPIが呼び出された際にデータ型やSink名，代入された値といった情報を受け取り，受け取った情報に準備段階でSourceに付与した一意の文字列が含まれていればSourceからSinkにデータが流れたと判断している．
+
+\subsubsection{攻撃シュミレーション}
+攻撃シミュレーションでは，SourceとSinkの種類に応じて適切なペイロードを準備し，ブラウザ上で実行する．ペイロードはTrusted Type別に3種類用意されている．各Trusted Typeと対応するペイロードを表\ref{payloadList}に示す．ペイロードの中のPAYLOADに任意のJavaScriptを挿入する．
+
+evalのように与えられた引数をJavaScriptとして実行するSinkはTrustedScript型となり，JavaScriptの前にjavascript:という文字列を結合したものをペイロードとしている．
+
+element.innerHTMLのように与えられた引数がHTMLとして解釈されるSinkは，TrustedHTML型となり，ペイロードはimg要素の中にJavaScriptを含めたものとなっている．このペイロードは画像の読み込みが失敗した場合に属性値がJavaScriptとして実行されるonerror属性を付与したものである．
+
+script要素のsrc属性のように与えられた引数がJavaScriptコードのURLとして扱われるSinkであれば，読み込まれるとJavaScriptコードが実行されるURLをペイロードとして生成する．ペイロードはdata:スキームを先頭に含むURLになっている．
+
+\begin{table}[tbp]
+    \centering
+    \caption{攻撃シミュレーションのペイロード一覧}
+    \label{payloadList}
+    \begin{tabular}{l|l}
+        \hline
+        \multicolumn{1}{c|}{Trusted Typeの種類} & \multicolumn{1}{c}{ペイロードの内容の例}               \\ \hline \hline
+        TrustedScript                           & javascript:PAYLOAD                                   \\ \hline
+        TrustedHTML                             & \textless{}img src="", onerror=PAYLOAD\textgreater{} \\ \hline
+        TrustedScriptURL                        & data:PAYLOAD                                        \\ \hline
+    \end{tabular}
+\end{table}
+
+\subsection{課題}
+井手のシステムの課題として，検知できるSinkがTrusted Typesの仕様に依存していることがある．そのため，Trusted TypesのデフォルトポリシーにおいてフックできないSinkは検知することができない．
+
+また，SinkとSource間の完全なフローを記録できていない．Sourceに指定した値がSinkに到達したかに基づくフローの有無の推定にとどまっているため，検知されたフローの情報量や正確性が低い．Sourceに値を指定する際も，CookieやlocalStorage，sessionStorageなどを検知するには利用者がキーを指定する必要がある．
+
+攻撃シミュレーションについては，ペイロードが3種類のみであるため，データフローを検知できても攻撃シミュレーションにおいて失敗するケースが多いことも課題である．
+
+
+\section{eslint-plugin-no-unsanitized}
+eslint-plugin-no-unsanitized\cite{epnu}は，Mozillaによる開発者向けのDOM-Based XSS検知システムである．
+
+\subsection{動機や目的}
+脆弱性となりうる安全でないソースコードに対して警告し，エスケープ処理の追加を促すシステムを構築している．Mozillaの製品とサービスのセキュリティを維持するために作成され，Mozilla内で利用されている．
+
+\subsection{システム}
+eslint-plugin-no-unsanitizedは，JavaScriptの構文チェックツールであるESLint\cite{eslint}のカスタムルールとして実装されている．抽象構文木の静的解析によって，サニタイズされていない値のSinkへの代入を警告する．eslint-plugin-no-unsanitizedが対応するSinkを表\ref{moz-sink}に示す．
+
+\begin{table}[tbp]
+    \centering
+    \caption{eslint-plugin-no-unsanitizedが対応するSink}
+    \label{moz-sink}
+    \begin{tabular}{l}
+        \hline
+        \multicolumn{1}{c}{Sink}       \\ \hline \hline
+        insertAdjacentHTML                           \\
+        document.write                           \\
+        document.writeln                         \\
+        innerHTML                         \\
+        outerHTML                         \\
+        \hline
+    \end{tabular}
+\end{table}
+
+SinkであるinsertAdjacentHTML関数，document.write関数及びdocument.writeln関数で使用する引数及びinnerHTMLやouterHTMLプロパティへの代入に対して，サニタイズ関数を利用せずに変数の参照や関数実行を行っている場合に開発者へ通知を行う．デフォルトでは，Sanitizer.escapeHTML関数とescapeHTML関数がサニタイズ関数として登録され，サニタイズ関数の呼び出し記法はタグ付きテンプレートリテラル\cite{テンプレートリテ57:online}のみが許可される.
+
+また，変数を追跡する機能を備えている．文字列や数値を含むconstとletによる変数宣言の追跡のみに対応しており，Sinkに利用されている変数が，文字列や数値のみで構成される安全な場合において誤検知されることを防ぐ．
+
+\subsection{システムの実行例}
+ソースコード\ref{moz-index}のようなindex.jsに対して，eslint-plugin-no-unsanitizedを実行するとコマンド\ref{moz-cmd}のようになる．ソースコード\ref{moz-index}における2行目と3行目が危険なAPI呼び出しとして警告されている．
+
+2行目の例では，innerHTMLプロパティに対して，urlという変数がサニタイズ関数によって無害化されずに代入されている．6行目のように文字列のみで変数が参照されていない場合は，安全であるとして検知しない．
+
+3行目の例では，document.write関数の引数にinput.valueという変数がサニタイズ関数によって無害化されずに利用されている．7行目のようにescapeHTML関数によって無害化されている場合は検知されない．
+
+11行目の例では，Sinkであるdocument.write関数によってvalueという変数が利用されているが検知されない．変数valueの定義を追跡すると10行目のように文字列だけで構成されているため，安全であるとして検知しない．
+
+\begin{src}{caption=index.js,label=moz-index}
+// 検知する例
+foo.innerHTML = "<a href='" + url + "'>About</a>";
+document.write(input.value);
+
+// 検知しない例
+foo.innerHTML = "<a href='/about.html'>About</a>";
+document.write(escapeHTML`${input.value}`);
+
+// 検知しない例（変数の追跡）
+const value = '<p>Hello World!</p>';
+document.write(value);
+\end{src}
+
+\begin{cmd}{caption=eslint-plugin-no-unsanitizedの実行結果,label=moz-cmd}
+$ !\underline{eslint index.js \return}!
+
+/home/user/sample-project/index.js
+  2:1  error  Unsafe assignment to innerHTML                no-unsanitized/property
+  3:1  error  Unsafe call to document.write for argument 0  no-unsanitized/method
+
+!$\times$! 2 problems (2 errors, 0 warnings)
+\end{cmd}
+
+\subsection{課題}
+eslint-plugin-no-unsanitizedの課題として，対応するSinkが少ないことやSinkとSource間のフロー解析を行っていないため検知精度が低いことが挙げられる．データフローの解析を行わないため，文字列や数値のみで構成される安全な値以外の変数や関数呼び出しを一律で危険であると判断してしまう．
+
+また，変数Sinkの直近のノードにおいてサニタイズ関数が利用されているかどうかの確認のみを行っているため，ソースコード\ref{fp}のような変数の宣言時に無害化が行われている場合においても危険であると誤検知される．変数の値を追跡する機能があるものの，変数の値が文字列や数値のみで構成されているかどうかの確認しか行われていない．
+
+\begin{src}{caption=誤検知される例,label=fp}
+const value = escapeHTML(input.value);
+document.write(value);
+\end{src}
+
+\section{DOM Based XSSを防ぐための開発支援フレームワークの提案とESLintを用いた実装}
+日浦らの研究\cite{weko}では，JavaScriptの構文チェックツールであるESLintを用いたDOM-Based XSS脆弱性の検知，修正システムを実装している．
+
+\subsection{動機や目的}
+generate（修正案の提示）とvalidate（修正後の評価）を繰りかえすバグの自動修復技術である，generate-and-validateアプローチのセキュリティへの応用を提案している．
+そのプロトタイプ実装としてESLintを用いた，DOM-Based XSS脆弱性の検知システムを提示している．
+
+\subsection{提案手法及びシステム}
+まず，抽象構文木から得られる情報を用いて脆弱性を検知する．次に，検知された箇所に対する修正案を提示し，開発者は修正案を選択する．修正案が適用されソースコードが変更されるとESLintによって再び脆弱性検知が行われれる．
+
+対応するSinkは，表\ref{hiura-sink}のような2種類で，まずこれらの命令を検出する．
+document.write関数が検出された場合は，引数に変数が存在すればそれらの変数が危険であると警告を行う．その後，修正案としてエスケープ関数の挿入を提案する．
+innerHTMLプロパティが検出された場合は，その箇所を危険であると警告する．その後，innerHTMLをHTMLのレンダリングが行われないtextContentに変更する修正案を提示する．
+
+\begin{table}[tbp]
+    \centering
+    \caption{日浦らのシステムが対応するSink}
+    \label{hiura-sink}
+    \begin{tabular}{l}
+        \hline
+        \multicolumn{1}{c}{Sink}       \\ \hline \hline
+        document.write                           \\
+        innerHTML                         \\
+        \hline
+    \end{tabular}
+\end{table}
+
+\subsection{実験結果}
+それぞれのSinkに基づく危険な箇所の検知にかかる時間を測定している．ESLintの測定機能を用いて100回実行した平均値が，document.write関数で0.906ms，innerHTMLプロパティでは0.109msとなっている．
+
+\subsection{課題}
+日浦らの研究の課題として，脆弱性の検知手法が単純であるということが挙げられる．2種類のSinkの検知のみであり，Sourceとの間のデータフローや変数の追跡も行われていない．また，脆弱性の検知精度の実験が行われておらず，DOM-Based XSS脆弱性の検知精度が十分であるとはいえない．
+
+\section{抽象構文解析木による不正なJavaScriptの特徴点抽出手法の提案}
+神薗らの研究\cite{ast}では，抽象構文木を用いて悪意のあるJavaScriptを検知，分類する手法を提案している．
+
+\subsection{動機や目的}
+Gumblarなどに代表されるマルウェアを配布する不正なサイトは，機械的に難読化が施されたJavaScriptが利用されており検知が難しい．それらを検知するため，神薗らは動的解析による難読化解除システムを開発したが条件分岐やタイマー処理による遅延処理，イベント処理などによりすべてのJavaScriptの挙動を網羅できていないという問題があった．
+
+これらの課題を改善するために，抽象構文木による静的解析を行っている．難読化されたJavaScriptは機械的にコードが生成されているため文字列の変化による難読化のパターンは異なるが，その構造自体は変化していないという特徴に注目して検知を行っている．
+
+\subsection{提案手法及びシステム}
+抽象構文木パーサとしてRKelly\cite{rk}を用いている．抽象構文木の各ノードの値は除去して抽象化する．すでに不正であると判断されたコードの抽象構文木と，調査対象のコードの抽象構文木を比較する．抽象構文木の比較処理として以下の2種類を提示している．
+
+\begin{itemize}
+    \item 完全一致による比較 : 抽象構文木を文字列化してMD5ハッシュを比較
+    \item 一部のノードの差異を吸収して比較 : どちらかの抽象構文木が包含されるか，末端ノードのみが異なる場合は類似すると判断
+\end{itemize}
+
+\subsection{実験結果}
+ハニーポットを利用して収集したものとD3M 2011データセットから抽出したgumblar系40パターンと8080 injection系68パターンの計108パターンを対象に分析をしている．結果として完全一致による比較では65パターンまで集約できたのに対し，一部のノードの差異を吸収した場合は1パターンのみであった．末端ノード以外での差異が存在するパターンが多いことが理由として考えられている．
+
+% 自分の学会発表いれる?

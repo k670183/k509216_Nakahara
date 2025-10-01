@@ -1,0 +1,18 @@
+sequenceDiagram
+    participant ブラウザ
+    participant WAF
+    participant Webサーバ
+
+    rect rgb(191, 223, 255)
+    note right of ブラウザ: 正常なリクエスト
+    ブラウザ->>+WAF:リクエスト
+    WAF->>+Webサーバ:リクエスト
+    Webサーバ-->>-WAF:レスポンス
+    WAF-->>-ブラウザ:レスポンス
+    end
+    
+    rect rgb(191, 223, 255)
+    note right of ブラウザ: 不正なリクエスト
+    ブラウザ->>+WAF:リクエスト
+    WAF-->>-ブラウザ:エラーレスポンス
+    end

@@ -1,0 +1,323 @@
+\chapter{既存のXSS対策}
+
+\section{Web Application Firewall（WAF）}
+WAFはWeb Application Firewallの略であり，Webサイトの脆弱性を悪用した攻撃から保護するためのセキュリティ対策の一つである．WAFは実装において発生した脆弱性に対する根本的な対策ではなく，運用面において攻撃を緩和するものとなっている．\par
+WAFはWebサーバとクライアントの間に位置し，そこを通るHTTP通信の中身を機械的に検査することによって攻撃を防ぐ（図\ref{fig:WAF}）．基本的な機能として，検査機能，処理機能，ログ機能が実装される\cite{WAF}．
+
+\begin{figure}[tbp]
+    \begin{center}
+        \includegraphics[width=12cm]{02/waf.pdf}\\
+        \caption{WAFの動作イメージ}
+        \label{fig:WAF}
+    \end{center}
+\end{figure}
+
+\subsection{検査機能}
+検査機能とは，定義した検出パターンに基づいてHTTP通信におけるHTTPリクエストとHTTPレスポンスを検知する機能である．HTTPリクエストにおける検査項目は表\ref{req_list}，HTTPレスポンスにおける検査項目は表\ref{res_list}のようになる．また，検出機能における検出パターンは定義方法によりブラックリスト方式とホワイトリスト方式に分けられる．
+
+\begin{table}[tbp]
+    \centering
+    \caption{HTTPリクエストの検査項目}
+    \label{req_list}
+    \begin{tabular}{p{35mm}|p{70mm}}
+        \hline
+        \multicolumn{1}{c|}{項目} & \multicolumn{1}{c}{内容}                                             \\ \hline \hline
+        リクエストライン          & メソッド，URI，クエリストリング                                      \\
+        ヘッダ                    & ジェネラルヘッダ，リクエストヘッダ，エンティティヘッダの各フィールド \\
+        メッセージボディ          & POSTデータ                                                           \\ \hline
+    \end{tabular}
+\end{table}
+
+\begin{table}[tbp]
+    \centering
+    \caption{HTTPレスポンスの検査項目}
+    \label{res_list}
+    \begin{tabular}{l|l}
+        \hline
+        \multicolumn{1}{c|}{項目} & \multicolumn{1}{c}{内容}   \\ \hline \hline
+        ステータスライン          & ステータスコード           \\
+        ヘッダ                    & レスポンスヘッダフィールド \\
+        メッセージボディ          & HTML                       \\ \hline
+    \end{tabular}
+\end{table}
+
+ブラックリスト方式では，HTTP通信における不正な値やパターンを定義したブラックリストを作成する．WAFはブラックリストに基づいて，HTTP通信の内容がそれらに一致した場合に不正な通信として検出する．ブラックリスト方式では，すでに特徴が判明している攻撃しか検出できないため，最新の攻撃を検出するには随時ブラックリストを更新する必要がある．
+
+ホワイトリスト方式では，HTTP通信における正しいな値やパターンを定義したホワイトリストを作成する．WAFはホワイトリストに基づいて，HTTP通信の内容がそれらに一致しない場合に不正な通信として検出する．ホワイトリスト方式は，開発者が想定していない値やパターンを含むHTTP通信を防ぐことができるが，プログラムの設計に依存する．
+
+\subsection{処理機能}
+処理機能とは，検査機能で検出された不正なHTTP通信に対して，処理を行う機能である．この機能で定義される処理方法には透過処理，エラー処理，遮断処理の3種類がある．
+
+透過処理は，検出された不正なHTTP通信をそのまま透過してサーバやクライアントへ送信する．この処理方法は，一般的にWAFの導入時の検証や，検出した不正なHTTP通信を記録する目的で設定される．
+
+エラー処理は，検出された不正なHTTP通信の代わりにWAFがエラー応答を生成して，サーバやクライアントに送信する処理方法である．一般的に，このエラー処理で送信するエラー応答の内容はWAFで任意に設定できる．クライアントに対しては，レスポンスステータスコードの403 Forbiddenを返すことが考えられる．
+
+遮断処理は，検出された不正なHTTP通信を意図的に破棄する．WAFがHTTP通信切断応答を送信する，
+HTTP通信に応答しないといった方法が使用される．
+
+\subsection{ログ機能}
+ログ機能は，検査機能によって検出された不正なHTTP通信やWAFの動作を記録する機能である．WAFのログには，監査ログと動作ログの2種類がある．
+
+監査ログには，検査機能によって検出された不正なHTTP通信とその処理方法が記録される．監査ログに記録される主な内容としては，検出日時，選択した処理方法，接続元IPアドレス，接続先URL，HTTP通信において不正だと判断した箇所，検出パターンなどがある．
+
+動作ログには，WAF自身の動作情報やエラー情報が記録される．動作ログに記録される主な
+内容としては，情報発生日時，WAFの起動，停止，設定の変更等の動作情報，エラー情報などがある．動作ログは，Webサイト運営者がWAFの動作が正常であるか確認することに使用される．
+
+\section{Content Security Policy（CSP）}
+
+Content Security Policy（CSP）は，Webアプリケーション上で読み込むことが可能なリソースを制限することによって，XSSを始めとした脆弱性の緩和を目指すWebブラウザのセキュリティ機構である．HTTPレスポンスにCSPヘッダを含めることで開発者はブラウザに対してJavaScriptの実行を制限することができる（図\ref{fig:CSP}）．Sid Stammらの研究\cite{CSP}で提案され，現在はW3CにおいてContent Security Policy Level 3として標準化されている\cite{CSP3}．
+
+\begin{figure}[tbp]
+    \begin{center}
+        \includegraphics[width=8cm]{02/csp.pdf}\\
+        \caption{CSPの動作イメージ}
+        \label{fig:CSP}
+    \end{center}
+\end{figure}
+
+CSPを導入したいWebアプリケーションは，Content-Security-Policyと呼ばれるHTTPレスポンスヘッダ（CSPヘッダ）かHTMLのmeta属性を通じて，どのようなリソースが読み込み可能であるかを指定するポリシーと呼ばれる文字列をWebブラウザに提示する．Webブラウザは，ポリシーが提供されているWebページにおいて発生した，ポリシーに反するリソースの読み込みをブロックする．
+
+ポリシーは画像，スタイルシート，JavaScriptコードといったリソースの種類ごとにどのようなリソースが読み込み可能かを指定するディレクティブと呼ばれる要素から構成される．各ディレクティブは，リソースの種類を示すディレクティブ名と，その種類のリソースについてどのようなもの読み込みを許可するかを意味する値からなる．CSPヘッダにおいてディレクティブ名と値は空白で，ディレクティブはセミコロンによって区切られる（ソースコード\ref{CSPRH}）．
+
+
+\begin{src}{caption=CSPヘッダの構造,label=CSPRH}
+Content-Security-Policy: ディレクティブ名 値 値; ディレクティブ名　値;
+\end{src}
+
+ディレクティブの値は，そのディレクティブで制限したい対象が利用してよいリソースのリストであり，ソースリストと呼ばれる．ソースリストの指定には，表\ref{srclist_list}のような5種類の表現が使用される．Webブラウザは，ディレクティブ名で指定された制限対象のリソースが動作しようとしたとき，そのリソースがソースリストに含まれるかどうかを検査する．そして，含まれていない場合にそのリソースの動作を中止する．
+
+
+\begin{table}[tbp]
+    \centering
+    \caption{ソースリスト表現の種類}
+    \label{srclist_list}
+    \begin{tabular}{l|l|l}
+        \hline
+        \multicolumn{1}{c|}{項目} & \multicolumn{1}{c|}{リソース}               & \multicolumn{1}{c}{例} \\ \hline \hline
+        scheme-source             & 指定したスキーム                            & http:                  \\
+        host-source               & 指定したホスト名                            & http://example.com     \\
+        keyword-source            & 特殊な意味を持つキーワードに対応するもの    & 'self'                 \\
+        nonce-source              & 指定した文字列がnonce属性に使われているもの & 'nonce-abc'            \\
+        hash-source               & 指定したハッシュ値に等しいもの              & 'sha256-F9yB...'       \\
+        \hline
+    \end{tabular}
+\end{table}
+
+
+
+ディレクティブは，制限を加える対象の性質によって表\ref{dirlist_list}のように4つに分類されている．また，JavaScriptの読み込みを制御するscript-srcディレクティブにおいて利用できる値の一部を表\ref{keyword-source}に示す．
+
+\begin{table}[tbp]
+    \centering
+    \caption{ディレクティブの分類}
+    \label{dirlist_list}
+    \begin{tabularx}{\linewidth}{l|X|l}
+        \hline
+        \multicolumn{1}{c|}{項目} & \multicolumn{1}{c|}{説明}                        & \multicolumn{1}{c}{例} \\ \hline \hline
+        Fetch Directive           & リソースの取得や利用を制限するもの               & script-src            \\
+        Document Directive        & ドキュメントの持つ状態に対する操作を制限するもの & base-uri               \\
+        Navigation Directive      & ナビゲーションを制限するもの                     & frame-ancestors        \\
+        Reporting Directive       & CSP違反が起きた際の挙動を制御するもの            & report-to              \\
+        \hline
+    \end{tabularx}
+\end{table}
+
+\begin{table}[tbp]
+    \centering
+    \caption{script-srcにおいて利用可能な値の例}
+    \label{keyword-source}
+    \begin{tabularx}{\linewidth}{l|X}
+        \hline
+        \multicolumn{1}{c|}{ディレクティブの値} & \multicolumn{1}{c}{説明}                                          \\ \hline \hline
+        'none'                                  & JavaScriptコードの実行は一切許可しない．                          \\
+        'self'                                  & Webページと同じオリジンにあるJavaScriptファイルの実行を許可する． \\
+        'unsafe-eval'                           & eval関数によるJavaScriptコードの実行を許可する．                  \\
+        'unsafe-inline'                         & script要素内のJavaScriptコードの実行を許可する．                  \\
+        \hline
+    \end{tabularx}
+\end{table}
+
+
+\subsection{CSPの動作例（script-srcディレクティブ）}
+
+script-srcディレクティブはFetch Directiveに分類され，scriptタグから読み込むスクリプトの出処や，インラインスクリプトの利用を制限するために使われる．このディレクティブが指定されている場合，原則としてインラインスクリプトの禁止，eval関数のような文字列からスクリプトを実行する関数の禁止，ディレクティブに与えられたソースリスト外からのJavaScriptのロードの禁止という制限が課せられる．
+
+\subsubsection{'unsafe-inline'キーワード}
+CSPヘッダを返すWebサーバの例をソースコード\ref{CSPFE}に示す．6行目でCSPヘッダを設定しており，script-srcディレクティブに'unsafe-inline'という値を指定している．'unsafe-inline'はkeyword-sourceに分類され，インラインスクリプトを許可することを表す．
+
+\begin{src}{caption=CSPヘッダを返すWebサーバの例,label=CSPFE}
+const http = require('http');
+
+http
+  .createServer((request, response) => {
+    response.writeHead(200, {
+      'Content-Security-Policy': "script-src 'unsafe-inline';",
+    }).end(`
+    <script>
+        console.log('hi!');
+        eval(location.hash);
+    </script>`);
+  })
+  .listen(8080);
+\end{src}
+
+ブラウザでアクセスすると図\ref{fig:CSPbr}のようになる．ソースコード\ref{CSPFE}の9行目にあるconsole.log関数は実行されているが，10行目のeval関数の実行がCSPによって制限され，エラーとなっていることが確認できる．
+
+\begin{figure}[tbp]
+    \begin{center}
+        \includegraphics[width=\linewidth]{02/brw.png}\\
+        \caption{CSPによってeval関数の実行が制限されている例}
+        \label{fig:CSPbr}
+    \end{center}
+\end{figure}
+
+
+\subsubsection{オリジンの指定}
+CSPヘッダを返すWebサーバの例をソースコード\ref{csp-self}に示す．6行目でCSPヘッダを設定しており，script-srcディレクティブに\url{https://code.jquery.com}という値を指定している．script-srcディレクティブには，URLのうちプロトコル，ドメイン名，ポート番号を示す箇所であるオリジンやURL全体を指定することできる．例えば\url{https://localhost:8000/index.html}というURLがあったとき，オリジンは\url{https://localhost:8000}となる．
+
+\begin{src}{caption=オリジン指定の例,label=csp-self}
+const http = require('http');
+
+http
+  .createServer((request, response) => {
+    response.writeHead(200, {
+      'Content-Security-Policy': "script-src https://code.jquery.com;",
+    }).end(`
+    <script src='https://code.jquery.com/jquery-3.6.2.js'></script>
+    <script src='https://cdn.jsdelivr.net/npm/jquery/dist/jquery.js'></script>
+    `);
+  })
+  .listen(8080);
+\end{src}
+
+ブラウザでアクセスすると図\ref{fig:csp-origin}のようになる．ソースコード\ref{csp-self}では，\url{https://code.jquery.com}というオリジンからのJavaScriptファイルの読み込みのみを許可している．そのため，9行目にある\url{https://cdn.jsdelivr.net}からのJavaScriptの読み込みがCSPによってブロックされていることが確認できる．
+
+\begin{figure}[tbp]
+    \begin{center}
+        \includegraphics[width=\linewidth]{02/origin.png}\\
+        \caption{オリジン指定によってスクリプトの読み込みが制限されている例}
+        \label{fig:csp-origin}
+    \end{center}
+\end{figure}
+
+
+\subsection{Apacheにおける設定}
+
+WebサーバであるApacheでソースコード\ref{csp-self}と同様のCSPを設定する場合，設定ファイルであるhttpd.confにソースコード\ref{httpd}のような設定を追記する．1行目においてmod\_headersモジュールを読み込み，HTTPレスポンスヘッダのカスタマイズを可能にしている．そして，5行目に設定するCSPのディレクティブを指定している．
+
+\begin{src}{caption=ApacheにおけるCSPの設定例（httpd.conf）,label=httpd}
+LoadModule headers_module modules/mod_headers.so
+
+<IfModule headers_module>
+Header always set Content-Security-Policy
+"script-src https://code.jquery.com;"
+</IfModule>
+\end{src}
+
+\section{XSS Auditor}
+XSS Auditorは，ブラウザによるXSS保護機能であり，Internet Explorer，Safariで実装されている．URLかPOSTリクエストのボディに「”」「$>$」「$<$」「’」のいずれかが存在する場合XSS検知動作を始め，検知すると該当部分を無効化するかページの読み込みをブロックする．
+
+XSS Auditorの挙動は，HTTPレスポンスにおけるX-XSS-Protectionヘッダによって制御される．head要素内のXSSによって無効化されてしまう懸念から，meta要素のhttp-equiv属性によって指定することはできない．フィールド値が0であればXSS Auditorは無効化され，1であれば有効化される．
+
+XSS Auditorが有効化されている場合には，デフォルトではXSSの検知時にXSS AuditorがXSSによって挿入された安全でない箇所を削除するだけだが，フィールド値にさらに; mode=blockを付け加えればXSSの検知時にWebページ全体の読み込みを停止するようになる．Google ChromeはデフォルトでX-XSS-Protection: 1が指定された場合と同じ挙動をしていた．
+
+\begin{table}[tbp]
+    \centering
+    \caption{X-XSS-Protectionヘッダーと挙動}
+    \label{xxss}
+    \begin{tabularx}{\linewidth}{l|X}
+        \hline
+        \multicolumn{1}{c|}{X-XSS-Protectionヘッダー} & \multicolumn{1}{c}{挙動}                                          \\ \hline \hline
+        X-XSS-Protection: 0                                & XSS Auditorを無効化する．                         \\
+        X-XSS-Protection: 1                                  &XSS Auditorが有効化され，検知時にXSSで挿入されたと判断した箇所を削除する． \\
+        X-XSS-Protection: 1; mode=block                           & XSS Auditorが有効化され，検知時にWebページ全体の読み込みを停止する．                  \\
+        \hline
+    \end{tabularx}
+\end{table}
+
+
+Edgeでは2018年にCSPヘッダにより保護されるとしてXSS Auditorを廃止\cite{EDGE}，さらにChromeにおいても2019年に廃止された．廃止理由としてバイパス方法がたくさんあること，誤動作で正規のリクエストもXSSとして検知してしまうこと，XS-LeakというXSS Auditorが原因による情報漏洩の脆弱性があり修正が困難であることが挙げられている\cite{CHR}．
+
+\subsection{XSS Auditorの動作例}
+
+XSS Auditorが有効であったChromium 77.0.3865.0において，ソースコード\ref{reflected-xss-a}のようなReflected XSSが存在するWebアプリケーションを用いてXSS Auditorの挙動を確認する．このPHPコードでは，p要素内に，その内容が全く検証されないままnameというGETパラメータの値が出力されている．このため，\url{http://localhost:8000/reflected-xss.php?name=<script>alert(1)</script>}というようなURLにアクセスすると，script要素がそのままHTMLとして出力され，alert(1)というJavaScriptコードが実行される．
+
+\begin{src}{caption=reflected-xss.php,label=reflected-xss-a}
+<!DOCTYPE html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8">
+    <title>Reflected XSS</title>
+  </head>
+  <body>
+    <h1>test</h1>
+    <p>Hello, <?= $_GET['name'] ?>!</p>
+  </body>
+</html>
+\end{src}
+
+\subsubsection{X-XSS-Protection: 0}
+以下の0.php（ソースコード\ref{0}）はX-XSS-Protection: 0を発出するため，Reflected XSSが発生したとしても，XSS Auditorが無効化されているため検知も遮断もされない．実際に\url{http://localhost:8000/0.php?name=<script>alert(1)</script>}といったペイロードを付与したURLでアクセスすると，図\ref{fig:fig1.png}のように，GETパラメータとして与えたalert(1)というJavaScriptコードが実行される．
+
+\begin{src}{caption=X-XSS-Protection: 0の例（0.php）,label=0}
+<?php
+header('X-XSS-Protection: 0');
+include 'reflected-xss.php';
+?>
+\end{src}
+
+\begin{figure}[tpb]
+    \centering
+    \includegraphics[width=\linewidth]{02/20201012-fig1.png}
+    \caption{X-XSS-Protection: 0の動作例}
+    \label{fig:fig1.png}
+\end{figure}
+
+\subsubsection{X-XSS-Protection: 1}
+以下の1.php（ソースコード\ref{1}）はX-XSS-Protection: 1を発出する．Reflected XSSが発生するとXSS Auditorが有効化されているため検知され，攻撃によって挿入された箇所だけが削除された上でWebページが読み込まれる．実際にペイロードを付与してアクセスすると，図\ref{fig:fig2.png}に示すように，挿入されたscript要素だけが削除されてWebページが読み込まれたことが確認できる．
+
+\begin{src}{caption=X-XSS-Protection: 1の例（1.php）,label=1}
+<?php
+header('X-XSS-Protection: 0');
+include 'reflected-xss.php';
+?>
+\end{src}
+
+\begin{figure}[tbp]
+    \centering
+    \includegraphics[width=\linewidth]{02/20201012-fig2.png}
+    \caption{X-XSS-Protection: 1の動作例}
+    \label{fig:fig2.png}
+\end{figure}
+
+\subsubsection{X-XSS-Protection: 1; mode=block}
+以下の1-mode-block.php（ソースコード\ref{1-block}）はX-XSS-Protection: 1; mode=blockを発出する．Reflected XSSが発生するとXSS Auditorが有効化されているため検知され，Webページの読み込みが中止される．実際にペイロードを付与してアクセスすると，図\ref{fig:fig3.png}に示すように，XSSを検知したという内容のエラーページを表示して，Webページの読み込みが中止されていることが確認できる．
+
+\begin{figure}[H]
+\begin{src}{caption={X-XSS-Protection: 1; mode=blockの例（1-mode-block.php）},label=1-block}
+<?php
+header('X-XSS-Protection: 1; mode=block');
+include 'reflected-xss.php';
+?>
+\end{src}
+\end{figure}
+
+\begin{figure}[tpb]
+    \centering
+    \includegraphics[width=\linewidth]{02/20201012-fig3.png}
+    \caption{X-XSS-Protection: 1; mode=blockの動作例}
+    \label{fig:fig3.png}
+\end{figure}
+
+
+\section{既存のXSS対策と本研究の位置づけ}
+
+Webサービスは設計，開発，運用を得てユーザへと提供される．セキュリティ対策において多層防御は重要であり，これら各段階ごとにXSS対策を行うことが望ましい．設計においてはCSP，運用においてはWAF，ユーザ環境においてはXSS Auditorやマルウェア対策ソフトが主要な対策方法として考えられる．それらに加え，本研究では開発者がソースコードの作成中に脆弱箇所を警告することで，開発時における脆弱性混入の低減を支援するシステムを提案する（図\ref{fig:web-service-flow}）．
+
+\begin{figure}[tbp]
+    \begin{center}
+        \includegraphics[width=15cm]{02/flow.png}\\
+        \caption{Webサービス提供の流れとXSS対策}
+        \label{fig:web-service-flow}
+    \end{center}
+\end{figure}

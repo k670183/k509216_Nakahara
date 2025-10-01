@@ -1,0 +1,6 @@
+{
+  "backgroundColor": "#ffffff",
+  "nodeColor": "#000000",
+  "noDependencyColor": "#04b004",
+  "cyclicNodeColor": "#f73434"
+}

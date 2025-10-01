@@ -1,0 +1,3 @@
+sequenceDiagram
+    ブラウザ->>Webサーバ:細工されたリクエスト
+    Webサーバ-->>ブラウザ:細工されたHTML

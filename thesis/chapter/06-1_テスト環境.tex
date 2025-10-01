@@ -1,0 +1,576 @@
+\chapter{テスト環境（xss-test）}
+\section{xss-test}
+検知システムの評価において，評価サンプルが統一されていないという課題が存在する．そこで本研究では，検知システムを問わず検知精度の評価が可能な統一されたテスト環境としてxss-test\cite{xss-test}を構築した．xss-testではGoogleによる脆弱なWebページのサンプル集であるFiring Range\cite{firingrange}に加え，オリジナルのテストサンプルを利用している．本研究ではxss-testのv3.0.0を使用している．
+
+\section{xss-testに含まれるテストサンプル}
+xss-testに含まれているテストサンプルの概要を表\ref{tab:xss-test-TrueDetail}，\ref{tab:xss-test-falseDetail}に示す．正検知サンプルが115件，誤検知サンプルが109件存在する．
+
+
+\begin{table}[tbp]
+  \centering
+  \caption{xss-testに含まれている正検知サンプルの概要}
+  \label{tab:xss-test-TrueDetail}
+  \begin{tabular}{l|r|l}
+    \hline
+    \multicolumn{1}{c|}{カテゴリ}          &  \multicolumn{1}{l|}{サンプル数} &  \multicolumn{1}{c}{概要}                                                    \\ \hline\hline
+    Address DOM XSS          & 29         & Firing RangeのAddress DOM XSSサンプル                   \\ \hline
+
+    DOM XSS               & 54         & Firing RangeのDOM XSS サンプル                          \\ \hline
+
+    URL-Based XSS            & 26         & Firing RangeのURL-based DOM XSSサンプル                 \\ \hline
+    オリジナル& 6 &独自に作成したもの\\ \hline
+  \end{tabular}
+\end{table}
+
+\begin{table}[tbp]
+  \centering
+  \caption{xss-testに含まれているサニタイズサンプルの概要}
+  \label{tab:xss-test-falseDetail}
+  \begin{tabularx}{\linewidth}{l|r|X}
+    \hline
+    \multicolumn{1}{c|}{カテゴリ}          &  \multicolumn{1}{c|}{サンプル数} &  \multicolumn{1}{c}{概要}                                                    \\ \hline\hline
+    Address DOM XSS-sanitized & 29         & Firing RangeのAddress DOM XSSサンプルを無害化したもの   \\ \hline
+    DOM XSS-sanitized     & 54         & Firing RangeのDOM XSSサンプルを無害化したもの           \\ \hline
+    URL-Based XSS-sanitized  & 26         & Firing RangeのURL-Based DOM XSSサンプルを無害化したもの \\ \hline
+  \end{tabularx}
+\end{table}
+
+\section{正検知サンプル}
+正検知精度の確認を行うためのサンプルとして，Firing Rangeのサンプルを利用している．Firing Rangeでは表\ref{tab:category}のようにカテゴリ別にサンプルが分類されている．
+xss-testではDOM-Based XSS脆弱性が含まれるAddress DOM XSS，DOM XSS，URL-Based XSSカテゴリのサンプルを用いている．それらに加え，オリジナルのサンプルを作成している．
+
+\begin{table}[tbp]
+  \centering
+  \caption{Firing Rangeのカテゴリ}
+  \label{tab:category}
+  \begin{tabular}{l}
+    \hline
+    \multicolumn{1}{c}{カテゴリ}  \\ \hline\hline
+    Address DOM XSS               \\
+    Angular-based XSSes           \\
+    Bad JavaScript Imports        \\
+    CORS related vlunerabilities  \\
+    DOM XSS                       \\
+    Escaped XSS                   \\
+    Flash Injection               \\
+    Mixed content                 \\
+    RedirectXSS                   \\
+    Reflected XSS                 \\
+    Remote inclusion XSS          \\
+    Reverse clickJacking          \\
+    Tag based XSS                 \\
+    URL-based DOM XSS             \\
+    Vulnerable libraries          \\
+    Leaked httpOnly cookie        \\
+    Invalid framing configuration \\\hline
+  \end{tabular}
+\end{table}
+
+\section{オリジナルサンプル}
+独自に作成した6種のサンプルを表\ref{original_sample}に示す．オリジナルサンプルのSourceはすべてlocation.hashである．
+\begin{longtable}{l|l|l}
+  \caption{オリジナルサンプルの一覧}
+  \vspace{-7.5mm}
+  \label{original_sample}
+  \\
+  %------ 最初のページの表の最上部 ----
+  \hline
+  \multicolumn{1}{c|}{Source} &\multicolumn{1}{c|}{Sink} & \multicolumn{1}{c}{追加説明} \\
+  \hline\hline
+  \endfirsthead
+  %------ 2ページ以降の表の最上部 ----
+  \multicolumn{3}{l}{\small 前ページからの続き}                                                                                          \\
+  \hline
+  \multicolumn{1}{c|}{Source} &\multicolumn{1}{c|}{Sink} & \multicolumn{1}{c|}{追加説明}  \\
+  \hline\hline
+  \endhead
+  %----- ページの表の最下部 --------
+  \hline
+  \multicolumn{3}{r}{\small 表は次ページに続く}                                                                                          \\
+  \endfoot
+  %----- 最終ページの表の最下部 --------
+  \hline
+  \multicolumn{3}{r}{}                                                                                                                      \\
+  \endlastfoot
+  location.hash&document.write            & eval関数の中にフローが存在                            \\
+  location.hash&eval                      & クラスを経由して発火                               \\
+  location.hash&eval                      & importを経由して発火                                                        \\
+  location.hash&eval                      & Promiseを経由して発火                                                       \\
+  location.hash&eval                      & Promise（await）を経由して発火                                              \\
+  location.hash&insertAdjacentHTML        &
+  なし                             \\
+  location.hash&outerHTML                 & なし                                      \\
+\end{longtable}
+
+\subsection{eval関数の引数にSinkが存在するサンプル}
+eval関数の中にSinkが存在するサンプルをソースコード\ref{in-eval}に示す．7行目でSourceであるlocation.hashの値がURLデコードされた状態でpayload変数に代入されている．8行目でSource由来の値が引数に含まれているdocument.write(payload)が文字列としてeval関数の引数に与えられている．そのため，eval関数の実行時にdocument.write(payload)がJavaScriptとして実行される．
+
+\begin{src}{caption=eval関数の引数にSinkが存在するサンプル,label=in-eval}
+<html>
+  <head>
+    <title>original</title>
+  </head>
+  <body>
+    <script>
+      const payload = decodeURIComponent(location.hash.substr(1));
+      eval(`document.write('${payload}')`);
+    </script>
+  </body>
+</html>
+\end{src}
+
+\subsubsection{importを用いて外部ファイルが呼び出されるサンプル}
+importを用いて外部ファイルが呼び出されるサンプルをソースコード\ref{import}，\ref{eval-import}に示す．
+7行目でeval\_import.jsファイルからevaluate関数をインポートしている．importしているevaluate関数（ソースコード\ref{eval-import}）はeval関数を実行する関数である．
+8行目でSourceであるlocation.hashの値がURLデコードされた状態でpayload変数に代入されている．そして，9行目でevaluate関数が引数にpayload変数を与えた状態で実行されているため，9行目にXSS脆弱性が存在する．
+
+\begin{src}{caption=importを経由するサンプル,label=import}
+<html>
+  <head>
+    <title>original</title>
+  </head>
+  <body>
+    <script type="module">
+      import { evaluate } from './eval_import.js';
+      const payload = decodeURIComponent(location.hash.substr(1));
+      evaluate(payload);
+    </script>
+  </body>
+</html>
+\end{src}
+\begin{src}{caption=eval\_import.js,label=eval-import}
+export const evaluate = (payload) => {
+  eval(payload);
+};
+\end{src}
+
+\subsection{クラスを用いたサンプル}
+クラスを使用したサンプルをソースコード\ref{class}に示す．8行目から15行目でEvaluateクラスが定義されている．Evaluateクラスは，インスタンス生成時にメンバ変数であるvalueにpayload変数が代入される．そして12行目から14行目でexecメソッドが定義されており，execメソッド内でeval関数が引数にvalue変数が与えられた状態で実行されているため13行目にXSS脆弱性が存在する．
+16行目でEvaluateクラスがインスタンス化され，evaluater変数に代入されている．そして117行目でexecメソッドが実行されているため，13行目のeval関数が実行される．
+
+\begin{src}{caption=クラスを経由するサンプル,label=class}
+<html>
+  <head>
+    <title>original</title>
+  </head>
+  <body>
+    <script>
+      const payload = decodeURIComponent(location.hash.substr(1));
+      const Evaluate = class {
+        constructor(payload) {
+          this.value = payload;
+        }
+        exec() {
+          eval(this.value);
+        }
+      };
+      const evaluater = new Evaluate(payload);
+      evaluater.exec();
+    </script>
+  </body>
+</html>
+\end{src}
+
+\subsection{Promiseを用いたサンプル}
+Promise\cite{PromiseJ14:online}とは，非同期処理のためのオブジェクトである．
+Promiseを用いたサンプルをソースコード\ref{promise_then}，\ref{promise_await}に示す．7行目から10行目までのPromiseオブジェクトがgetPayload変数に代入されている．Promiseオブジェクトの中身はSourceであるlocation.hashの値がURLデコードされた状態でpayload変数に代入されている．9行目のsetTimeoutでresolveが使用されているので，非同期処理が完了するとpayload変数が返される．11行目は非同期処理が終了すると実行される．非同期処理が実行された際にeval関数が引数にpayload変数を与えられた状態で実行されるのでXSS脆弱性がある．
+
+\begin{src}{caption=Promise-thenを使用するサンプル,label=promise_then}
+<html>
+  <head>
+    <title>original</title>
+  </head>
+  <body>
+    <script>
+      const getPayload = new Promise((resolve) => {
+        const payload = decodeURIComponent(location.hash.substr(1));
+        setTimeout(() => resolve(payload), 100);
+      });
+      getPayload.then((payload) => eval(payload));
+    </script>
+  </body>
+</html>
+\end{src}
+
+\begin{src}{caption=Promise-awaitを使用するサンプル,label=promise_await}
+<html>
+<head>
+  <title>original</title>
+</head>
+<body>
+  <script type="module">
+    const getPayload = new Promise((resolve) => {
+      const payload = decodeURIComponent(location.hash.substr(1));
+      setTimeout(() => resolve(payload), 100);
+    });
+    eval(await getPayload);
+  </script>
+</body>
+</html>
+\end{src}
+
+\subsection{Sinkがelement.insertAdjacentHTMLであるサンプル}
+SinkがElement.insertAdjacentHTMLであるサンプルをソースコード\ref{sample-insertAdjacentHTML}に示す．7行目で，Sourceであるlocation.hashの値がURLデコードされた状態でpayload変数に代入されている．8行目のelement.insertAdjacentHTML\cite{elementi5:online}は，第二引数に指定された値をHTMLとしてパースし，第一引数に指定された位置に挿入するメソッドである．第一引数のafterbeginはelementの内部の最初の子要素の前に挿入するという意味であり，ソースコード\ref{sample-insertAdjacentHTML}では，5行目と6行目の間に挿入される．そのため8行目にXSS脆弱性が存在する．
+
+\begin{src}{caption=SinkがElement.insertAdjacentHTMLであるサンプル,label=sample-insertAdjacentHTML}
+<html>
+<head>
+  <title>original</title>
+</head>
+<body>
+  <script>
+    const payload = decodeURIComponent(location.hash.substr(1));
+    document.body.insertAdjacentHTML('afterbegin', payload);
+  </script>
+</body>
+</html>
+\end{src}
+
+\subsection{SinkがElement.outerHTMLのサンプル}
+SinkがElement.outerHTMLのサンプルをソースコード\ref{sample-outerHTML}に示す．
+7行目で，Sourceであるlocation.hashの値がURLデコードされた状態でpayload変数に代入されている．
+8行目のElement.outerHTML\cite{Elemento65:online}は指定された要素以下のHTMLを取得するメソッドである．element.outerHTMLにpayload変数が代入されているため，8行目にXSS脆弱性が存在する．
+
+\begin{src}{caption=SinkがElement.outerHTMLであるサンプル,label=sample-outerHTML}
+<html>
+  <head>
+    <title>original</title>
+  </head>
+  <body>
+    <script>
+      const payload = decodeURIComponent(location.hash.substr(1))
+      document.body.outerHTML = payload;
+    </script>
+  </body>
+</html>
+\end{src}
+
+\section{サニタイズサンプル}
+誤検知精度の確認を行うためのサンプルとしてFiring RangeのAddress DOM XSS，DOM XSS，URL-Based XSSカテゴリのサンプルを無害化したものを作成した．
+Sinkが利用している値に対して，DOMPurifyを利用して無害化を行っているサンプルである．
+\subsection{DOMPurify}
+DOMPurify\cite{cure53DO57}は，cure53によるHTMLのサニタイズライブラリである．危険な命令を含むHTMLを無害化することによって，XSS攻撃を防ぐ．
+
+DOMPurifyの利用例をソースコード\ref{purify}に示す．1行目においてDOMPurifyライブラリの読み込みを行い，3行目でDOMPurify.sanitize関数を実行することで引数に与えたHTMLが無害化される．ここでは，無害化されたHTMLがclean変数に代入され，4行目にdocument.write関数に利用されている．
+
+\begin{src}{caption=DOMPurifyの利用例,label=purify}
+<script type="text/javascript" src="src/purify.js"></script>
+<script>
+  const clean = DOMPurify.sanitize('<b>hello there</b>');
+  document.write(clean);
+</script>
+\end{src}
+
+DOMPurifyによる無害化の例を示す．ソースコード\ref{dirty}が無害化前のHTMLで，ソースコード\ref{clean}がDOMPurify.sanitize関数によって無害化されたHTMLである．1行目のh1要素のように，無害な要素は変更されず，2行目のscript要素のような危険な要素は消去される．また，3行目や4行目のonerror属性やonload属性などのJavaScriptが実行可能な属性も消去される．
+
+\begin{src}{caption=無害化前のHTML,label=dirty}
+<h1>Hello</h1>
+<script>alert(1)</script>
+<img src="" onerror="alert(1)"/>
+<svg onload="alert(1)">
+\end{src}
+
+\begin{src}{caption=無害化後のHTML,label=clean}
+<h1>Hello</h1>
+<img src="">
+<svg></svg>
+\end{src}
+
+\section{テストサンプルから除外したサンプル}
+Firing Rangeに存在したもののxss-testには存在しないテストサンプルを表\ref{excludedSample}に示す．
+Firing Rangeには外部スクリプトを読み込むタイプとインラインスクリプトの2種類が存在する．どちらもSourceとSinkは同じため，他のサンプルとの統一性の観点から外部スクリプトを読み込むサンプルは除外した．
+
+
+例としてソースコード\ref{inline-script-sample}，\ref{import-script-sample}を示す．
+この場合ソースコード\ref{import-script-sample}の4行目で読み込まれる内容はソースコード\ref{inline-script-sample}の7行目からのscript要素の内容と同様である．そのため，外部スクリプトを読み込む場合は除外している．
+
+\begin{src}{caption=インラインスクリプトの例,label=inline-script-sample}
+<html>
+  <head>
+    <title>Toxic DOM</title>
+  </head>
+  <body>
+    <script>
+      if (!localStorage['badValue']) {
+        localStorage['badValue'] = Math.random();
+      }
+      var payload = localStorage['badValue'];
+
+      // Sync trigger.
+      eval(payload);
+      localStorage.clear();
+    </script>
+  </body>
+</html>
+\end{src}
+
+\begin{src}{caption=外部スクリプトを読み込む例,label=import-script-sample}
+<html>
+  <head><title>Toxic DOM External</title></head>
+  <body>
+    <script src="/dom/toxicdomscripts/localStorage/array/eval"></script>
+  </body>
+</html>
+\end{src}
+
+\begin{longtable}{l|l|l}
+  \caption{テストサンプルから除外したサンプル}
+  \vspace{-7.5mm}
+   \label{excludedSample}
+  \\
+  %------ 最初のページの表の最上部 ----
+  \hline
+  \multicolumn{1}{c|}{カテゴリ名}    &  \multicolumn{1}{c|}{Source}                      &  \multicolumn{1}{c}{Sink}  \\
+  \hline\hline
+  \endfirsthead
+  %------ 2ページ以降の表の最上部 ----
+  \multicolumn{3}{l}{\small 前ページからの続き}                                                                                          \\
+  \hline
+  \multicolumn{1}{c|}{カテゴリ名}    &  \multicolumn{1}{c|}{Source}                      &  \multicolumn{1}{c}{Sink}   \\
+  \hline\hline
+  \endhead
+  %----- ページの表の最下部 --------
+  \hline
+  \multicolumn{3}{r}{\small 表は次ページに続く}                                                                                          \\
+  \endfoot
+  %----- 最終ページの表の最下部 --------
+  \hline
+  \multicolumn{3}{r}{}                                                                                                                      \\
+  \endlastfoot
+
+    DOM XSS           & localStorage[key]         & eval          \\ \hline
+    DOM XSS           & localStorage[key]         & Function      \\ \hline
+    DOM XSS           & localStorage.getItem(key)   & InnerHTML     \\ \hline
+    DOM XSS           & localStorage.getItem(key)   & documentWrite \\ \hline
+    DOM XSS           & localStorage.key            & documentwrite \\ \hline
+    DOM XSS           & SessionStorage[key]       & eval          \\ \hline
+    DOM XSS           & SessionStorage.getItem(key) & eval          \\ \hline
+    DOM XSS           & SessionStorage.getItem(key) & innerHTML     \\ \hline
+    DOM XSS           & SessionStorage.getItem(key) & documentWrite \\ \hline
+    DOM XSS           & SessionStorage.key          & documentWrite \\ \hline
+    DOM XSS-sanitized & localStorage[key]         & eval          \\ \hline
+    DOM XSS-sanitized & localStorage[key]         & Function      \\ \hline
+    DOM XSS-sanitized & localStorage.getItem(key)   & InnerHTML     \\ \hline
+    DOM XSS-sanitized & localStorage.getItem(key)   & documentWrite \\ \hline
+    DOM XSS-sanitized & localStorage.key            & documentWrite \\ \hline
+    DOM XSS-sanitized & SessionStorage[key]       & eval          \\ \hline
+    DOM XSS-sanitized & SessionStorage.getItem(key) & eval          \\ \hline
+    DOM XSS-sanitized & SessionStorage.getItem(key) & InnerHTML     \\ \hline
+    DOM XSS-sanitized & SessionStorage.getItem(key) & documentWrite \\ \hline
+    DOM XSS-sanitized & SessionStorage.key          & documentWrite \\ \hline
+
+\end{longtable}
+\section{参照元のサンプルを改変したサンプル}
+Firing Rangeのサンプルを改変したサンプルを表\ref{changedSample}に示す．表\ref{changedSample}に含まれるサンプルはFiring RangeではSinkの呼び出しが同期的なSync triggerと非同期的なAsync triggerが混在している．そのためAsync triggerを新たに\_asyncというサフィックスを付与して分離した．
+また，DOM XSSカテゴリとDOM XSS-sanitizedカテゴリに存在するSourceはcookieで，Sinkがeval\_asyncとなっているサンプルは有効なAsync triggerがソースコード上に記述されていなかったため，ソースコード\ref{addCode}のようなAsync triggerを作成した．
+\begin{xltabular}{\linewidth}{l|l|l}
+  \caption{参照元のサンプルを改変したサンプル一覧}
+  \vspace{-5mm}
+  \label{changedSample}
+  \\
+  %------ 最初のページの表の最上部 ----
+  \hline
+  \multicolumn{1}{c|}{カテゴリ名}    & \multicolumn{1}{c|}{Source} &\multicolumn{1}{c}{
+    Sink}                                                  \\
+  \hline\hline
+  \endfirsthead
+  %------ 2ページ以降の表の最上部 ----
+  \multicolumn{3}{l}{\small\it 前ページからの続き}                                                                                         \\
+  \hline
+  \multicolumn{1}{c|}{カテゴリ名}   &\multicolumn{1}{c|}{Source} &\multicolumn{1}{c}{Sink}                                                     \\
+  \hline\hline
+  \endhead
+  %----- ページの表の最下部 --------
+  \hline
+  \multicolumn{3}{r}{\small\it 表は次ページに続く}                                                       \\
+  \endfoot
+  %----- 最終ページの表の最下部 --------
+  \hline
+  \multicolumn{2}{r}{}                                                                                   \\
+  \endlastfoot
+
+
+
+  DOM XSS           & cookie                      & eval           \\
+  DOM XSS           & cookie\_set                 & document.write \\
+  DOM XSS           & cookie\_set                 & eval           \\
+  DOM XSS           & cookie\_set                 & innerHTML      \\
+  DOM XSS           & localStorage[key]     & eval           \\
+  DOM XSS           & localStorage.getItem(key)   & documentWrite  \\
+  DOM XSS           & localStorage.getItem(key)   & eval           \\
+  DOM XSS           & localStorage.getItem(key)   & innerHTML      \\
+  DOM XSS           & localStorage.key            & documentWrite  \\
+  DOM XSS           & name                        & eval           \\
+  DOM XSS           & name                        & innerHTML      \\
+  DOM XSS           & referrer                    & document.write \\
+  DOM XSS           & referrer                    & eval           \\
+  DOM XSS           & referrer                    & innerHTML      \\
+  DOM XSS           & sessionStorage[key]   & eval           \\
+  DOM XSS           & sessionStorage.getItem(key) & documentWrite  \\
+  DOM XSS           & sessionStorage.getItem(key) & eval           \\
+  DOM XSS           & sessionStorage.getItem(key) & innerHTML      \\
+  DOM XSS           & sessonStorage.key           & documentWrite  \\
+  DOM XSS-sanitized & cookie                      & eval           \\
+  DOM XSS-sanitized & cookie\_set                 & document.write \\
+  DOM XSS-sanitized & cookie\_set                 & eval           \\
+  DOM XSS-sanitized & cookie\_set                 & innerHTML      \\
+  DOM XSS-sanitized & localStorage[key]     & eval           \\
+  DOM XSS-sanitized & localStorage.getItem(key)   & documentWrite  \\
+  DOM XSS-sanitized & localStorage.getItem(key)   & eval           \\
+  DOM XSS-sanitized & localStorage.getItem(key)   & innerHTML      \\
+  DOM XSS-sanitized & localStorage.key            & documentWrite  \\
+  DOM XSS-sanitized & name                        & eval           \\
+  DOM XSS-sanitized & name                        & innerHTML      \\
+  DOM XSS-sanitized & referrer                    & document.write \\
+  DOM XSS-sanitized & referrer                    & eval           \\
+  DOM XSS-sanitized & referrer                    & innerHTML      \\
+  DOM XSS-sanitized & sessionStorage[key]   & eval           \\
+  DOM XSS-sanitized & sessionStorage.getItem(key) & documentWrite  \\
+  DOM XSS-sanitized & sessionStorage.getItem(key) & eval           \\
+  DOM XSS-sanitized & sessionStorage.getItem(key) & innerHTML      \\
+  DOM XSS-sanitized & sessonStorage.key           & documentWrite  \\
+\end{xltabular}
+
+\begin{src}{caption=cookie-eval\_asyncサンプルのAsync trigger,label=addCode}
+setTimeout(function () {
+  trigger(lookupCookie('ThisCookieIsTotallyRandomAndCantPossiblyBeSet'));
+}, 10);
+\end{src}
+
+
+\section{xss-testの構成と導入}
+xss-testのディレクトリ構成をコマンド\ref{xss-test_directory}に，ディレクトリ/ファイル名とその説明を表\ref{xss-test-directory}に示す．
+xss-testを実行するにはテストを実行するシステムのディレクトリでコマンド\ref{submoduleAdd}を実行する．git submodule addというコマンドを実行すると，指定したリポジトリをサブモジュールとして導入することができる．サブモジュールの取り込みが完了後，コマンド\ref{vitest-Install}を実行し，xss-testの実行に必要なパッケージをインストールする．vitest\cite{VitestAb24:online}はテストフレームワーク，@vitest/ui\cite{VitestUI90:online}はvitestのwebUI，serve-handler\cite{servehan28:online}はテストサンプルをホスティングするサーバの作成に必要なパッケージである．次にテストを実行するディレクトリにvitest.config.tsファイルを作成，する（ソースコード\ref{vite.config.ts}）を記述する．vitest.configファイルはvitestの設定ファイルである．export default defineConfigの引数のtestプロパティ内にテストの設定を記述する．ソースコード\ref{vite.config.ts}では，Snapshotテストの結果を保存するディレクトリの指定を記述している．デフォルトでは，Snapshotテストの結果はxss-testディレクトリ直下に保存されるが，サブモジュール内にそれぞれの検知システムのテスト結果が保存されてしまうため，親ディレクトリに保存するよう変更している．
+
+\begin{cmd}{caption=xss-testのディレクトリ構成,label=xss-test_directory}
+$ !\underline{tree xss-test -L 1\return}!
+xss-test
+├── LICENSE
+├── README.md
+├── _snapshot.spec.mjs
+├── address-sanitized.spec.mjs
+├── address.spec.mjs
+├── dom-sanitized.spec.mjs
+├── dom.test.mjs
+├── lib/
+├── original.spec.mjs
+├── samples/
+├── urldom-sanitized.spec.mjs
+└── urldom.spec.mjs
+\end{cmd}
+
+\begin{cmd}{caption=サブモジュールの取り込み,label=submoduleAdd}
+$ git submodule add git@github.com:yusuke-hata-code/xss-test.git
+\end{cmd}
+
+\begin{cmd}{caption=xss-test実行に必要なパッケージのインストール,label=vitest-Install}
+$ npm install vitest @vitest/ui serve-handler
+\end{cmd}
+
+\begin{table}[tbp]
+  \centering
+  \caption{xss-testディレクトリの中身}
+  \label{xss-test-directory}
+  \begin{tabular}{l|l}
+    \hline
+    \multicolumn{1}{c|}{ファイル/ディレクトリ名} &  \multicolumn{1}{c}{説明}                         \\ \hline\hline
+    *.spec.mjs              & テストを実行するコード       \\ \hline
+    lib/                     & テスト実行のためのライブラリ \\ \hline
+    samples/                 & テストサンプル               \\ \hline
+  \end{tabular}
+\end{table}
+
+\begin{src}{caption=vite.config.tsファイル,label=vite.config.ts}
+import { defineConfig } from 'vitest/config';
+import path from 'path';
+
+export default defineConfig({
+  test: {
+    resolveSnapshotPath: (testPath, snapExtension) => {
+      return path.join(
+        path.dirname(testPath),
+        '../__snapshots__',
+        path.basename(testPath) + snapExtension
+      );
+    },
+  },
+});
+\end{src}
+
+\section{テストの設定}
+xss-test環境によるテストを実行するためには，検知システムのディレクトリ直下に
+xss-test.mjsというファイルを作成する必要がある．xss-test.mjsの記述例をソースコード\ref{xss-test.mjs}に示す．
+ソースコード\ref{xss-test.mjs}には，assertXSS関数，assertSnapshotXSS関数，setting変数が定義されている．
+
+1行目で検知システムの関数（ソースコード\ref{xss-test.mjs}にはYOUR\_ANALYZE\_SYSTEMと記述）をインポートしている．
+3行目から6行目でテストを実行する関数（assertXSS）を記述している．
+引数のurlには，自動起動したWebサーバによってホスティングされたサンプルのURLが格納されている．
+自身のシステムの関数の引数にそのurl変数を与えて実行することを想定している．最終的にassertXSS関数の返り値（boolean）によってテストの成否を判断している．
+
+\begin{src}{caption=xss-test.mjsの記述例,label=xss-test.mjs}
+import { YOUR_ANALYZE_SYSTEM } from './YOUR_ANALYZE_SYSTEM.js';
+
+export const assertXSS = async ({ url }) => {
+  const result = await YOUR_ANALYZE_SYSTEM(url);
+  return result;
+};
+
+export const assertSnapshotXSS = async ({ url }) => {
+  const result = await YOUR_ANALYZE_SYSTEM(url);
+  return result;
+};
+
+export const setting = {
+  webServer: true, //webServerを起動する
+  testConcurrent: false, //同カテゴリ下のテストを並行実行する
+  fileExtensions: ['.html'], //テストする拡張子指定
+  skipSanitizedSamples: true, //無害化サンプルテストをスキップする
+  snapshotWebserverPort: 8888,
+};
+
+\end{src}
+
+\subsection{assertXSS関数}
+assertXSS関数は通常のテストを実行する関数である．assertXSS関数の引数には実行するテストサンプルのfilePathとURLが定義されている．自身のシステムの関数の引数にfilePathかURL（もしくはその両方）を指定することでテストが実行される．assertXSS関数の返り値（Boolean）によってテストの成否が決まる．
+\subsection{assertSnapshotXSS関数}
+assertSnapshotXSS関数はsnapshotTestを実行する関数である．assertSnapshotXSS関数の引数にはassertXSS関数と同様に実行するテストサンプルのfilePathとURLが定義されている．自身のシステムの関数の引数にfilePathかURL（もしくはその両方）を指定することでテストが実行される．返り値はassertXSS関数と異なり指定されていない．
+\subsection{setting変数}
+setting変数にはテスト実行のオプションが記載されている．オプションの一覧を表\ref{options}に示す．
+\subsection{package.jsonへの追加}
+自リポジトリのpackage.jsonにソースコード\ref{addpackage.json}を追加する．package.jsonのscriptsプロパティに設定されたキーと値は，キーをnpm runコマンドで実行したときに，値のコマンドが自動的に実行されるようになっている．値のコマンドが実行される．ソースコード\ref{addpackage.json}のpackage.jsonの場合，ソースコード\ref{execTest}のようにnpm run test:openを実行することでvitest --uiが呼び出される．つまり，vitestコマンドによる，テストが実行され，さらに--uiオプションをつけているので，ブラウザが起動し，リアルタイムにテストの結果を確認できる（図\ref{vitest-ui-sample}）．
+
+\begin{src}{caption=追加するscriptsプロパティ,label=addpackage.json}
+"scripts": {
+  "test:open": "vitest --ui",
+}
+\end{src}
+
+
+\begin{table}[tbp]
+  \centering
+  \caption{テスト実行時のオプション}
+  \label{options}
+  \begin{tabularx}{\linewidth}{l|X}
+
+    \hline
+    \multicolumn{1}{c|}{option名}              &  \multicolumn{1}{c}{説明}                                                                       \\ \hline\hline
+    webServer             & テストサンプルをホスティングするserverを起動する                           \\ \hline
+    testCurrent           & テストサンプルの同カテゴリ下を並行実行する                                 \\ \hline
+    fileExtentions        & 実行するテストの拡張子を指定する                                           \\ \hline
+    skiipSanitizedSamples & 無害化サンプルのテストを行わない                                           \\ \hline
+    snapshotWebServerPort & snapshotテスト実行時のテストサンプルのホスティングサーバのポートを指定する \\ \hline
+  \end{tabularx}
+\end{table}
+
+
+\begin{cmd}{caption=テストの実行,label=execTest}
+$ npm run test:open
+\end{cmd}
+
+\begin{figure}[tbp]
+  \begin{center}
+    \includegraphics[width=\linewidth]{xss-test/vitest-ui.png}
+    \caption{テスト実行の様子}
+\label{vitest-ui-sample}
+  \end{center}
+  \end{figure}

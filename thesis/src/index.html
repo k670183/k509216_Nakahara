@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>Vulnerable Page</title>
+  </head>
+  <body>
+    <p>Hello, <span id="username">John</span>!</p>
+    <script>
+      const span = document.getElementById('username');
+      span.innerHTML = decodeURIComponent(location.hash.slice(1));
+    </script>
+  </body>
+</html>

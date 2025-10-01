@@ -1,0 +1,47 @@
+\addvspace {10\p@ }
+\contentsline {table}{\numberline {1.1}{\ignorespaces XSSの種類と特徴}}{3}%
+\contentsline {table}{\numberline {1.2}{本研究が対象とするSourceの一覧}}{9}%
+\contentsline {table}{\numberline {1.3}{本研究が対象とするイベントの種類}}{10}%
+\contentsline {table}{\numberline {1.4}{本研究が対象とするSinkの一覧}}{10}%
+\addvspace {10\p@ }
+\contentsline {table}{\numberline {2.1}{\ignorespaces HTTPリクエストの検査項目}}{13}%
+\contentsline {table}{\numberline {2.2}{\ignorespaces HTTPレスポンスの検査項目}}{14}%
+\contentsline {table}{\numberline {2.3}{\ignorespaces ソースリスト表現の種類}}{17}%
+\contentsline {table}{\numberline {2.4}{\ignorespaces ディレクティブの分類}}{17}%
+\contentsline {table}{\numberline {2.5}{\ignorespaces script-srcにおいて利用可能な値の例}}{17}%
+\contentsline {table}{\numberline {2.6}{\ignorespaces X-XSS-Protectionヘッダーと挙動}}{21}%
+\addvspace {10\p@ }
+\contentsline {table}{\numberline {3.1}{\ignorespaces TT-XSSが対応するSink}}{26}%
+\contentsline {table}{\numberline {3.2}{\ignorespaces TT-XSSが対応するSource}}{26}%
+\contentsline {table}{\numberline {3.3}{\ignorespaces Sourceとペイロードを挿入する箇所}}{26}%
+\contentsline {table}{\numberline {3.4}{\ignorespaces テイント伝搬での検知結果}}{27}%
+\contentsline {table}{\numberline {3.5}{\ignorespaces 攻撃シュミレーションによって検知された数}}{27}%
+\contentsline {table}{\numberline {3.6}{\ignorespaces Tainted PhantomJSが対応するSink}}{29}%
+\contentsline {table}{\numberline {3.7}{\ignorespaces Tainted PhantomJSが対応するSource}}{29}%
+\contentsline {table}{\numberline {3.8}{\ignorespaces Trusted Type型の種類と説明}}{31}%
+\contentsline {table}{\numberline {3.9}{\ignorespaces 攻撃シミュレーションのペイロード一覧}}{34}%
+\contentsline {table}{\numberline {3.10}{\ignorespaces eslint-plugin-no-unsanitizedが対応するSink}}{35}%
+\contentsline {table}{\numberline {3.11}{\ignorespaces 日浦らのシステムが対応するSink}}{38}%
+\addvspace {10\p@ }
+\contentsline {table}{\numberline {4.1}{\ignorespaces ESTreeにおける代表的なノード}}{42}%
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\contentsline {table}{\numberline {6.1}{\ignorespaces 本システムの動作確認済み環境}}{60}%
+\addvspace {10\p@ }
+\contentsline {table}{\numberline {7.1}{\ignorespaces xss-testに含まれている正検知サンプルの概要}}{86}%
+\contentsline {table}{\numberline {7.2}{\ignorespaces xss-testに含まれているサニタイズサンプルの概要}}{87}%
+\contentsline {table}{\numberline {7.3}{\ignorespaces Firing Rangeのカテゴリ}}{87}%
+\contentsline {table}{\numberline {7.4}{オリジナルサンプルの一覧}}{88}%
+\contentsline {table}{\numberline {7.5}{テストサンプルから除外したサンプル}}{94}%
+\contentsline {table}{\numberline {7.6}{参照元のサンプルを改変したサンプル一覧}}{95}%
+\contentsline {table}{\numberline {7.7}{\ignorespaces xss-testディレクトリの中身}}{97}%
+\contentsline {table}{\numberline {7.8}{\ignorespaces テスト実行時のオプション}}{99}%
+\addvspace {10\p@ }
+\contentsline {table}{\numberline {8.1}{Address DOM XSSカテゴリの検知結果}}{101}%
+\contentsline {table}{\numberline {8.2}{DOM XSSカテゴリの検知結果}}{102}%
+\contentsline {table}{\numberline {8.3}{URL-based DOM XSSカテゴリの検知結果}}{104}%
+\contentsline {table}{\numberline {8.5}{\ignorespaces 誤検知精度の実験結果}}{106}%
+\contentsline {table}{\numberline {8.4}{オリジナルサンプルの検知結果}}{106}%
+\contentsline {table}{\numberline {8.6}{\ignorespaces 実験に用いたマシンスペック}}{109}%
+\contentsline {table}{\numberline {8.7}{\ignorespaces 実行時間の結果}}{110}%
+\addvspace {10\p@ }

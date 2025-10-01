@@ -1,0 +1,344 @@
+\chapter{Cross Site Scripting（XSS）}
+\label{chap:xss}
+\section{XSSの概要と種類}
+XSSとはCross Site Scriptingの略であり，ユーザが閲覧中のWebページにおいて悪意のあるコードが実行できる脆弱性及びそれを用いた攻撃である．XSSは，Webページにおいて動的なHTMLの操作に利用されるJavaScriptやWebサーバで実行されるPHPなどスクリプト言語で書かれたソースコードの不備によって発生する．脆弱性をタイプごとに分類したCWE（Common Weakness Enumeration）においてXSSは3つのタイプに分類されている\cite{CWE}．XSSの種類と特徴を表\ref{xss-variation}に示す．
+\begin{table}[tbp]
+  \centering
+  \caption{XSSの種類と特徴}
+  \label{xss-variation}
+  \begin{tabularx}{\linewidth}{l|l|X}
+    \hline
+    \multicolumn{1}{c|}{タイプ} & \multicolumn{1}{c|}{名称} & \multicolumn{1}{c}{特徴}                                                                                                                \\ \hline\hline
+    0                           & DOM-Based XSS             & JavaScriptを使用してレンダリングされるWebサイトにおいて悪意のあるペイロードを経由することで発生する．                                   \\ \hline
+    1                           & Reflected XSS             & クライアントからのリクエストに含まれる悪意のあるペイロードをWebアプリケーションがHTTPレスポンス中のHTMLに展開することによって発生する． \\ \hline
+    2                           & Stored XSS                & データベースに蓄積されたユーザの危険な入力をWebアプリケーションがHTTPレスポンス中のHTMLに展開することによって発生する．                 \\ \hline
+  \end{tabularx}
+\end{table}
+\section{Reflected XSS}
+タイプ1に分類されるReflected XSSはWebサーバへのリクエストにコードを挿入することで，そのレスポンス経由でコードを実行させるXSSである（図\ref{fig:FS}）．form要素の入力欄にscriptタグを入力して送信することで，その結果として受信するWebページ上でコードが実行される例がある．
+
+\begin{figure}[tbp]
+  \begin{center}
+    \includegraphics[width=7.5cm]{01/reflected.pdf}\\
+    \caption{Reflected XSSのシーケンス図}
+    \label{fig:FS}
+  \end{center}
+\end{figure}
+
+\subsection{Reflected XSSの例}
+Reflected XSS脆弱性が存在する，PHPで記述されたWebアプリケーションの例をソースコード\ref{reflected-xss}に示す．このPHPコードは，\verb|name|というキーのGETパラメータが与えられた場合に，その値をほかの文字列と結合して出力する．図\ref{fig:reflected_normal}のような場合，\verb|name|というキーに名取という文字列が設定されているため，このリクエストを送信すると，ソースコード\ref{reflected-xss}の3行目の\verb|$_GET['name']|に「名取」が代入された状態でレスポンスが返され，「こんにちは，名取さん」という出力になる．
+
+\begin{src}{caption=Reflected XSSが存在するWebアプリケーションの例,label=reflected-xss}
+<?php
+if (isset($_GET['name'])) {
+  echo 'こんにちは，' . $_GET['name'] . 'さん';
+}
+?>
+\end{src}
+
+\begin{figure}[tbp]
+  \begin{center}
+    \includegraphics[width=\linewidth]{01/reflected_normal.png}\\
+    \caption{nameキーに文字列を設定したリクエストを送信した場合}
+    \label{fig:reflected_normal}
+  \end{center}
+\end{figure}
+
+\begin{figure}[tbp]
+  \begin{center}
+    \includegraphics[width=\linewidth]{01/reflected_attack.png}\\
+    \caption{nameキーにscriptタグを設定したリクエストを送信した場合}
+    \label{fig:reflected_attack}
+  \end{center}
+\end{figure}
+
+
+
+このPHPコードは，ユーザが入力した値を検証や無害化を行わずに出力している．\url{http://localhost:8000/reflected.php?name=<script>alert(123)</script>}のように，HTMLタグを含む文字列を\verb|name|というキーのGETパラメータの値として与えて呼び出すと，設定した文字列がそのまま出力され，\verb|alert(123)|というJavaScriptコードが実行され，アラートダイアログが表示される（図\ref{fig:reflected_attack}）．
+
+\section{Stored XSS}
+タイプ2に分類されるStored XSSはサーバに悪意のあるコードを保存させ，それが呼び出されることによってWebサイトでそのコードが実行されるXSSである（図\ref{fig:RS}）．XSSが発生する原因がサーバ側にあるという点ではReflected XSSと共通しているが，Stored XSSでは攻撃コードが持続的に出力されうる点で異なる．HTMLタグが使用可能な掲示板などにおいてscriptタグを投稿することによって，コードが実行される例がある．
+
+\begin{figure}[tbp]
+  \begin{center}
+    \includegraphics[width=12cm]{01/stored.pdf}\\
+    \caption{Stored XSSのシーケンス図}
+    \label{fig:RS}
+  \end{center}
+\end{figure}
+
+\subsection{Stored XSSの例}
+Stored XSS脆弱性が存在する，PHPで記述されたWebアプリケーションの例をソースコード\ref{stored-xss}に示す．このPHPコードは，\verb|memo|というキーのGETパラメータが与えられた場合に，その値を\verb|memo.txt|というファイルに保存する．図\ref{fig:stored_normal_write}の場合，\verb|memo|キーに「こんにちは」という文字列が設定されており，このリクエストが送信されると，ソースコード\ref{stored-xss}の3行目の\verb|$_GET['memo']|に「こんにちは」という文字列が入る．そして図\ref{fig:stored_normal_read}のようにGETパラメータが与えられていない場合には，ソースコード\ref{stored-xss}の8行目が実行され，\verb|memo.txt|の内容がレスポンスとして返される．図\ref{fig:stored_attack_write}で書き込んだ「こんにちは」が書き込まれているため，ブラウザ上では「こんにちは」という表示がされる．
+
+\begin{src}{caption=Stored XSSが存在するWebアプリケーションの例,label=stored-xss}
+<?php
+if (isset($_GET['memo'])) {
+  file_put_contents('memo.txt', $_GET['memo']);
+  echo 'メモを書き込みました．';
+  exit;
+}
+
+echo file_get_contents('memo.txt');
+?>
+\end{src}
+
+\begin{figure}[tbp]
+  \begin{center}
+    \includegraphics[width=\linewidth]{01/stored_normal_write.png}\\
+    \caption{memoキーに文字列を設定して送信した場合}
+    \label{fig:stored_normal_write}
+  \end{center}
+\end{figure}
+
+\begin{figure}[tbp]
+  \begin{center}
+    \includegraphics[width=\linewidth]{01/stored_normal_read.png}\\
+    \caption{memoキーに文字列を含んだリスエストを送信後GETリクエストを送信した場合}
+    \label{fig:stored_normal_read}
+  \end{center}
+\end{figure}
+
+このPHPコードでは，ユーザが入力した値であるGETパラメータを検証や無害化を行わずに保存しているため，\verb|memo|の値としてHTMLタグが含まれていたとしても，\verb|memo.txt|にその内容がそのまま保存される．\verb|memo.txt|の内容を出力する際にもその内容の検証や無害化は行われていないため，その後にアクセスしたユーザには，\verb|memo|というキーのGETパラメータが与えられていなかったとしても，\verb|memo.txt|に保存されたHTMLタグがそのまま出力される．
+
+
+\url{http://localhost:8000/stored.php?memo=<script>alert(123)</script>}のようにクエリパラメータに
+\verb|script|タグを含む文字列を\verb|memo|というキーに与えるとその値がファイルに永続的に保存される（図\ref{fig:stored_attack_write}）．その後にアクセスしたユーザのWebブラウザ上では\verb|alert(123)|というJavaScriptコードが実行される（図\ref{fig:stored_attack_read}）．
+
+\begin{figure}[tbp]
+  \begin{center}
+    \includegraphics[width=\linewidth]{01/stored_attack_write.png}\\
+    \caption{memoキーにscriptタグを設定して送信した場合}
+    \label{fig:stored_attack_write}
+  \end{center}
+\end{figure}
+
+\begin{figure}[tbp]
+  \begin{center}
+    \includegraphics[width=\linewidth]{01/stored_attack_read.png}\\
+    \caption{scriptタグを含んだリクエストを送信後GETリクエストを送った場合}
+    \label{fig:stored_attack_read}
+  \end{center}
+\end{figure}
+
+\section{DOM-Based XSS}
+タイプ0に分類されるDOM-Based XSSはJavaScriptを使用してレンダリングされるWebサイトにおいて細工された入力を経由することで実行されるXSSである（図\ref{fig:DX}）．URLのパラメータに加工したコードを挿入することでコードを実行させる例がある．Reflected XSS及びStored XSSと比較するとサーバを経由せずにクライアントのブラウザ上のみで実行される点が特徴である．
+
+DOM-Based XSSは，ユーザの自由な入力を許す領域から文字列データを生成するJavaScriptのAPIであるSourceと，文字列データを引数として渡すことでDOMに影響を与えたり，文字列データからJavaScriptコードを実行可能なAPIであるSinkとの間にデータフローが存在する場合に発生しうる．具体的には，SinkにSourceの値が代入されるパターンとSinkの関数実行で引数にSourceの値が利用されるパターンが存在する（図\ref{fig:sink-source}）．
+
+\begin{figure}[tbp]
+  \begin{center}
+    \includegraphics[width=4.5cm]{01/dom.pdf}\\
+    \caption{DOM-Based XSSのシーケンス図}
+    \label{fig:DX}
+  \end{center}
+\end{figure}
+
+\begin{figure}[tbp]
+  \begin{center}
+    \includegraphics[width=9cm]{01/sink-source.pdf}\\
+    \caption{DOM-Based XSSが発生しうるAPIの組み合わせ}
+    \label{fig:sink-source}
+  \end{center}
+\end{figure}
+
+\subsection{DOM-Based XSSの例}
+DOM-Based XSS脆弱性が存在するHTMLの例をソースコード\ref{dom-based-xss}に示す．このHTMLでは，9行目から12行目の\verb|script|要素に含まれるJavaScriptコードによって，8行目に存在する\verb|span|要素の内容が書き換えられる．
+
+11行目では，\verb|location.hash|というAPI（Source）を利用することで，URLの「\verb|#|」以降の文字列を取得する．この際に\verb|slice(1)|メソッドを使用することによりlocation.hashの値から「\verb|#|」を除いている．また，\verb|decodeURIComponent|という関数を呼び出すことで，文字列に含まれる\verb|%3C|のようなパーセントエンコーディングされた箇所をデコードしている．
+
+\verb|span.innerHTML|というプロパティ（Sink）にその値を代入することで，\verb|span|要素の内容をURLの「\verb|#|」以降の文字列をHTMLとして解釈したものに置き換える．図\ref{fig:dom_normal}においてはURLのハッシュにnatoriという文字列を指定している．そのためソースコード\ref{dom-based-xss}の8行目のspan要素で定義されているJohnという文字列が11行目でnatoriに置き換えられている．
+
+\begin{figure}[H]
+\begin{src}{caption=DOM-Based XSSが存在するWebアプリケーションの例,label=dom-based-xss}
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>Vulnerable Page</title>
+  </head>
+  <body>
+    <p>Hello, <span id="username">John</span>!</p>
+    <script>
+      const span = document.getElementById('username');
+      span.innerHTML = decodeURIComponent(location.hash.slice(1));
+    </script>
+  </body>
+</html>
+\end{src}
+\end{figure}
+
+URLの「\verb|#|」以降の文字列は，ユーザによってその内容を自由に変更することができるため，\url{http://localhost:8000/dom-based-xss.html#%3Cimg%20src=""%20onerror="alert(123)"%3E}のように細工したHTMLタグを含めることで，\verb|alert(123)|というJavaScriptコードが実行される（図\ref{fig:dom_attack}）．
+
+\begin{figure}[tbp]
+  \begin{center}
+    \includegraphics[width=\linewidth]{01/dom_normal.png}\\
+    \caption{URLに文字列を設定した状態で読み込んだ場合}
+    \label{fig:dom_normal}
+  \end{center}
+\end{figure}
+
+\begin{figure}[tbp]
+  \begin{center}
+    \includegraphics[width=\linewidth]{01/dom_attack.png}\\
+    \caption{URLハッシュにimgタグを設定した状態で読み込んだ場合}
+    \label{fig:dom_attack}
+  \end{center}
+\end{figure}
+
+
+\section{本研究が対象とするSource}
+Sourceとは，ユーザの自由な入力を許す領域から文字列データを生成するJavaScriptのAPIである．本研究において対象とするSourceの一覧を表\ref{source_list}に示す．ノードの種類は抽象構文木におけるノードの種類を示しており，\ref{抽象構文木（ESTree）}章にて詳細を説明する．また，addEventListenerにおいて指定されるイベントの種類は表\ref{event_list}に示すものを対象としている．
+
+\begin{xltabular}{\linewidth}{l|l|X}
+  \caption{本研究が対象とするSourceの一覧}
+  \vspace{-7.5mm}
+  \label{source_list}
+  \\
+  %------ 最初のページの表の最上部 ----
+  \hline
+  \multicolumn{1}{c|}{API}  &\multicolumn{1}{c|}{ノードの種類}  & \multicolumn{1}{c}{説明}                                                   \\
+  \hline\hline
+  \endfirsthead
+  %------ 2ページ以降の表の最上部 ----
+  \multicolumn{3}{l}{\small 前ページからの続き}                                                                                        \\
+  \hline
+  \multicolumn{1}{c|}{API}  & \multicolumn{1}{c|}{ノードの種類}  &\multicolumn{1}{c}{説明}                                                   \\
+  \hline\hline
+  \endhead
+  %----- ページの表の最下部 --------
+  \hline
+  \multicolumn{3}{r}{\small 表は次ページに続く}                                                       \\
+  \endfoot
+  %----- 最終ページの表の最下部 --------
+  \hline
+  \multicolumn{2}{r}{}                                                                                   \\
+  \endlastfoot
+  %----------------------------------------------------------------
+  location                      & Identifier                      & ロケーションオブジェクトを返す．     \\
+  location.hash                 & MemberExpression                & ロケーションのハッシュを返す．     \\
+  location.search               & MemberExpression                & ロケーションのクエリ情報を返す．   \\
+  location.href                 & MemberExpression                & ロケーションを返す．               \\
+  location.host                 & MemberExpression                & ロケーションのホスト情報を返す．   \\
+  location.hostname             & MemberExpression                & ロケーションのホスト名を返す．     \\
+  location.port                 & MemberExpression                & ロケーションのポートを返す．       \\
+  location.pathname             & MemberExpression                & ロケーションのパス名を返す．       \\
+  location.protocol             & MemberExpression                & ロケーションのプロトコル名を返す． \\
+  location.origin               & MemberExpression                & ロケーションのオリジンを返す．     \\
+  document.URL                  & MemberExpression                & ドキュメントのロケーションを返す． \\
+  document.URLUnencoded         & MemberExpression                & パーセントデコードしたロケーションを返す． \\
+  document.documentURI          & MemberExpression                & ドキュメントのロケーションを返す． \\
+  document.baseURI              & MemberExpression                & ドキュメントのベースURIを返す． \\
+  document.cookie               & MemberExpression                & ドキュメントのクッキーを返す．     \\
+  document.referrer             & MemberExpression                & ドキュメントのリファラを返す．     \\
+  window.name                   & MemberExpression                & ウィンドウの名前情報を返す．       \\
+  localStorage.key              & MemberExpression                & localStorageからデータを返す．     \\
+  localStorage[key]           & MemberExpression                & localStorageからデータを返す．     \\
+  localStorage.getItem(key)   & CallExpression                  & localStorageからデータを返す．     \\
+  sessionStorage.key            & MemberExpression                & sessionStorageからデータを返す．   \\
+  sessionStorage[key]         & MemberExpression                & sessionStorageからデータを返す．   \\
+  sessionStorage.getItem(key) & CallExpression                  & sessionStorageからデータを返す．   \\
+  addEventListener             & CallExpression                   & イベントハンドラを登録する．
+\end{xltabular}
+
+\begin{xltabular}{\linewidth}{l|X}
+  \caption{本研究が対象とするイベントの種類}
+  \vspace{-7.5mm}
+  \label{event_list}
+  \\
+  %------ 最初のページの表の最上部 ----
+  \hline
+  \multicolumn{1}{c|}{イベントの種類}  & \multicolumn{1}{c}{説明}                                                   \\
+  \hline\hline
+  \endfirsthead
+  %------ 2ページ以降の表の最上部 ----
+  \multicolumn{2}{l}{\small 前ページからの続き}                                                                                        \\
+  \hline
+  \multicolumn{1}{c|}{イベントの種類}  &\multicolumn{1}{c}{説明}                                                   \\
+  \hline\hline
+  \endhead
+  %----- ページの表の最下部 --------
+  \hline
+  \multicolumn{2}{r}{\small 表は次ページに続く}                                                       \\
+  \endfoot
+  %----- 最終ページの表の最下部 --------
+  \hline
+  \multicolumn{2}{r}{}                                                                                   \\
+  \endlastfoot
+  %----------------------------------------------------------------
+  keyup                               & キーが離されたときに発行される．                                                    \\
+  change                              & input，select，textarea要素において，ユーザによる値の変更が確定したときに発行される． \\
+  click                               & ポインティングデバイスのボタンが押されて離されたとき発行される．                    \\
+  message                             & メッセージを受信した時に発行される．                                                \\
+  \hline
+\end{xltabular}
+
+\section{本研究が対象とするSink}
+Sinkとは，文字列データを引数として渡すことでDOMに影響を与えたり，文字列データからJavaScriptコードを実行可能なAPIである．本研究において対象とするSinkの一覧を表\ref{sink_list}に示す．
+
+\begin{xltabular}{\linewidth}{l|l|X}
+  \caption{本研究が対象とするSinkの一覧}
+  \vspace{-7.5mm}
+  \label{sink_list}
+  \\
+  %------ 最初のページの表の最上部 ----
+  \hline
+  \multicolumn{1}{c|}{API}  &\multicolumn{1}{c|}{ノードの種類}  & \multicolumn{1}{c}{説明}                                                   \\
+  \hline\hline
+  \endfirsthead
+  %------ 2ページ以降の表の最上部 ----
+  \multicolumn{3}{l}{\small 前ページからの続き}                                                                                        \\
+  \hline
+  \multicolumn{1}{c|}{API}  & \multicolumn{1}{c|}{ノードの種類}  &\multicolumn{1}{c}{説明}                                                   \\
+  \hline\hline
+  \endhead
+  %----- ページの表の最下部 --------
+  \hline
+  \multicolumn{3}{r}{\small 表は次ページに続く}                                                       \\
+  \endfoot
+  %----- 最終ページの表の最下部 --------
+  \hline
+  \multicolumn{2}{r}{}                                                                                   \\
+  \endlastfoot
+  %----------------------------------------------------------------
+  document.write            &CallExpression& ドキュメントに文字列を書き込む．                                           \\
+  document.writeln          &CallExpression& ドキュメントに文字列を書き込む（改行あり）．                                           \\
+  insertAdjacentHTML        &CallExpression& 指定されたエレメント内にHTMLを書き込む．                                   \\
+  innerHTML                 &AssignmentExpression& 指定されたエレメント内にHTMLを書き込む．                                   \\
+  innerText                 &AssignmentExpression & 指定されたエレメント内に文字列を書き込む．                                 \\
+  outerHTML                 &AssignmentExpression & 指定されたエレメントを置換する．                                           \\
+  outerText                 &AssignmentExpression & 指定されたエレメント内の文字列を置換する．                                 \\
+  createContextial-Fragment &CallExpression& 文字列からHTMLを生成する．                                                 \\
+  location.assign           &CallExpression& 指定したURLをロードし表示する．                                            \\
+  location.replace          &CallExpression& 現在のURLを指定したURLに置換する．                                         \\
+  a.href                    &AssignmentExpression & aエレメントのhref属性に値を設定する．                                      \\
+  frame.src                 &AssignmentExpression & frameエレメントのsrc属性に値を設定する．                                   \\
+  form.action               &AssignmentExpression & fromエレメントのaction属性に値を設定する．                                 \\
+  input.formaction          &AssignmentExpression & inputエレメントのformaction属性に値を設定する．                            \\
+  base.href                 &AssignmentExpression & baseエレメントのhref属性に値を設定する．                                   \\
+  embed.href                &AssignmentExpression & embedエレメントのhref属性に値を設定する．                                  \\
+  object.data               &AssignmentExpression & objectエレメントのdata属性に値を設定する．                                 \\
+  param.value               &AssignmentExpression & paramエレメントのvalue属性に値を設定する．                                 \\
+  iframe.src                &AssignmentExpression & iframeエレメントのsrc属性に値を設定する．                                  \\
+  script.src                &AssignmentExpression & scriptエレメントのsrc属性に値を設定する．                                  \\
+  window.open               &CallExpression& 新しいウィンドウを開き，指定された文字列をURLとして表示する．              \\
+  document.location         &AssignmentExpression & ドキュメントのロケーションを置換する．                                     \\
+  location.href             &AssignmentExpression & 現在のURLを置換する．                                                      \\
+  location.protocol         &AssignmentExpression & 現在のURLのプロトコルを置換する．                                          \\
+  location.host             &AssignmentExpression & 現在のURLのホストを置換する．                                              \\
+  location.hostname         &AssignmentExpression & 現在のURLのホスト名を置換する．                                            \\
+  location.port             &AssignmentExpression & 現在のURLのポートを置換する．                                              \\
+  location.pathname         &AssignmentExpression & 現在のURLのパス名を置換する．                                              \\
+  location.hash             &AssignmentExpression & 現在のURLのハッシュを置換する．                                            \\
+  location.search           &AssignmentExpression & 現在のURLのクエリ情報を置換する．                                          \\
+  link.href                 &AssignmentExpression & linkエレメントのhref属性に値を設定する．                                   \\
+  area.href                 &AssignmentExpression & areaエレメントのhref属性に値を設定する．                                   \\
+  setAttribute              &CallExpression& 指定したエレメントの指定した属性に値を設定する．                           \\
+  setAttributeNS            &CallExpression& 指定したエレメントの指定した属性に値を設定する．                           \\
+  eval                      &CallExpression& 指定した文字列をJavaScriptコードとして実行する．                           \\
+  Function                  &NewExpression& 指定した文字列をJavaScriptコードとしてFunctionオブジェクトを生成する．     \\
+  setTimeout                &CallExpression& 指定した文字列をJavaScriptコードとして，指定した時間後に実行する．         \\
+  setInterval               &CallExpression& 指定した文字列をJavaScriptコードとして，指定した時間後に繰り返し実行する． \\
+  XMLHttpRequest.open       &CallExpression& 指定した文字列をURLとして，非同期的にロードする．                          \\
+  fetch                     &CallExpression& 指定した文字列をURLとして，非同期的にロードする．\\
+\end{xltabular}
+

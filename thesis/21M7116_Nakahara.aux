@@ -1,0 +1,671 @@
+\relax 
+\citation{JVN}
+\citation{CWE}
+\@writefile{toc}{\contentsline {chapter}{\numberline {第1章}Cross Site Scripting（XSS）}{2}\protected@file@percent }
+\@writefile{lof}{\addvspace {10\p@ }}
+\@writefile{lot}{\addvspace {10\p@ }}
+\newlabel{chap:xss}{{1}{2}}
+\@writefile{toc}{\contentsline {section}{\numberline {1.1}XSSの概要と種類}{2}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {1.2}Reflected XSS}{2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {1.2.1}Reflected XSSの例}{2}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {1.1}{\ignorespaces Reflected XSSのシーケンス図}}{2}\protected@file@percent }
+\newlabel{fig:FS}{{1.1}{2}}
+\@writefile{lot}{\contentsline {table}{\numberline {1.1}{\ignorespaces XSSの種類と特徴}}{3}\protected@file@percent }
+\newlabel{xss-variation}{{1.1}{3}}
+\@writefile{lof}{\contentsline {figure}{\numberline {1.2}{\ignorespaces nameキーに文字列を設定したリクエストを送信した場合}}{3}\protected@file@percent }
+\newlabel{fig:reflected_normal}{{1.2}{3}}
+\newlabel{reflected-xss}{{1.1}{3}}
+\@writefile{lol}{\contentsline {lstlisting}{\numberline {1.1}Reflected XSSが存在するWebアプリケーションの例}{3}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {1.3}{\ignorespaces nameキーにscriptタグを設定したリクエストを送信した場合}}{4}\protected@file@percent }
+\newlabel{fig:reflected_attack}{{1.3}{4}}
+\@writefile{lof}{\contentsline {figure}{\numberline {1.4}{\ignorespaces Stored XSSのシーケンス図}}{4}\protected@file@percent }
+\newlabel{fig:RS}{{1.4}{4}}
+\@writefile{toc}{\contentsline {section}{\numberline {1.3}Stored XSS}{4}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {1.3.1}Stored XSSの例}{4}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {1.5}{\ignorespaces memoキーに文字列を設定して送信した場合}}{5}\protected@file@percent }
+\newlabel{fig:stored_normal_write}{{1.5}{5}}
+\@writefile{lof}{\contentsline {figure}{\numberline {1.6}{\ignorespaces memoキーに文字列を含んだリスエストを送信後GETリクエストを送信した場合}}{5}\protected@file@percent }
+\newlabel{fig:stored_normal_read}{{1.6}{5}}
+\newlabel{stored-xss}{{1.2}{5}}
+\@writefile{lol}{\contentsline {lstlisting}{\numberline {1.2}Stored XSSが存在するWebアプリケーションの例}{5}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {1.7}{\ignorespaces memoキーにscriptタグを設定して送信した場合}}{6}\protected@file@percent }
+\newlabel{fig:stored_attack_write}{{1.7}{6}}
+\@writefile{lof}{\contentsline {figure}{\numberline {1.8}{\ignorespaces scriptタグを含んだリクエストを送信後GETリクエストを送った場合}}{6}\protected@file@percent }
+\newlabel{fig:stored_attack_read}{{1.8}{6}}
+\@writefile{toc}{\contentsline {section}{\numberline {1.4}DOM-Based XSS}{6}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {1.4.1}DOM-Based XSSの例}{6}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {1.9}{\ignorespaces DOM-Based XSSのシーケンス図}}{7}\protected@file@percent }
+\newlabel{fig:DX}{{1.9}{7}}
+\@writefile{lof}{\contentsline {figure}{\numberline {1.10}{\ignorespaces DOM-Based XSSが発生しうるAPIの組み合わせ}}{7}\protected@file@percent }
+\newlabel{fig:sink-source}{{1.10}{7}}
+\@writefile{lof}{\contentsline {figure}{\numberline {1.11}{\ignorespaces URLに文字列を設定した状態で読み込んだ場合}}{8}\protected@file@percent }
+\newlabel{fig:dom_normal}{{1.11}{8}}
+\@writefile{lof}{\contentsline {figure}{\numberline {1.12}{\ignorespaces URLハッシュにimgタグを設定した状態で読み込んだ場合}}{8}\protected@file@percent }
+\newlabel{fig:dom_attack}{{1.12}{8}}
+\newlabel{dom-based-xss}{{1.3}{8}}
+\@writefile{lol}{\contentsline {lstlisting}{\numberline {1.3}DOM-Based XSSが存在するWebアプリケーションの例}{8}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {1.5}本研究が対象とするSource}{8}\protected@file@percent }
+\gdef \LT@i {\LT@entry 
+    {5}{154.89575pt}\LT@entry 
+    {5}{109.9504pt}\LT@entry 
+    {5}{213.16023pt}}
+\@writefile{lot}{\contentsline {table}{\numberline {1.2}{本研究が対象とするSourceの一覧}}{9}\protected@file@percent }
+\newlabel{source_list}{{1.2}{9}}
+\gdef \LT@ii {\LT@entry 
+    {1}{93.22643pt}\LT@entry 
+    {5}{384.77995pt}}
+\gdef \LT@iii {\LT@entry 
+    {5}{149.31665pt}\LT@entry 
+    {5}{127.37938pt}\LT@entry 
+    {5}{201.31035pt}}
+\@writefile{lot}{\contentsline {table}{\numberline {1.3}{本研究が対象とするイベントの種類}}{10}\protected@file@percent }
+\newlabel{event_list}{{1.3}{10}}
+\@writefile{toc}{\contentsline {section}{\numberline {1.6}本研究が対象とするSink}{10}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {1.4}{本研究が対象とするSinkの一覧}}{10}\protected@file@percent }
+\newlabel{sink_list}{{1.4}{10}}
+\citation{WAF}
+\@writefile{toc}{\contentsline {chapter}{\numberline {第2章}既存のXSS対策}{13}\protected@file@percent }
+\@writefile{lof}{\addvspace {10\p@ }}
+\@writefile{lot}{\addvspace {10\p@ }}
+\@writefile{toc}{\contentsline {section}{\numberline {2.1}Web Application Firewall（WAF）}{13}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {2.1.1}検査機能}{13}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {2.1}{\ignorespaces HTTPリクエストの検査項目}}{13}\protected@file@percent }
+\newlabel{req_list}{{2.1}{13}}
+\@writefile{lof}{\contentsline {figure}{\numberline {2.1}{\ignorespaces WAFの動作イメージ}}{14}\protected@file@percent }
+\newlabel{fig:WAF}{{2.1}{14}}
+\@writefile{lot}{\contentsline {table}{\numberline {2.2}{\ignorespaces HTTPレスポンスの検査項目}}{14}\protected@file@percent }
+\newlabel{res_list}{{2.2}{14}}
+\citation{CSP}
+\citation{CSP3}
+\@writefile{toc}{\contentsline {subsection}{\numberline {2.1.2}処理機能}{15}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {2.1.3}ログ機能}{15}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {2.2}Content Security Policy（CSP）}{15}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {2.2}{\ignorespaces CSPの動作イメージ}}{16}\protected@file@percent }
+\newlabel{fig:CSP}{{2.2}{16}}
+\newlabel{CSPRH}{{2.1}{16}}
+\@writefile{lol}{\contentsline {lstlisting}{\numberline {2.1}CSPヘッダの構造}{16}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {2.3}{\ignorespaces ソースリスト表現の種類}}{17}\protected@file@percent }
+\newlabel{srclist_list}{{2.3}{17}}
+\@writefile{lot}{\contentsline {table}{\numberline {2.4}{\ignorespaces ディレクティブの分類}}{17}\protected@file@percent }
+\newlabel{dirlist_list}{{2.4}{17}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {2.2.1}CSPの動作例（script-srcディレクティブ）}{17}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {2.5}{\ignorespaces script-srcにおいて利用可能な値の例}}{17}\protected@file@percent }
+\newlabel{keyword-source}{{2.5}{17}}
+\@writefile{lof}{\contentsline {figure}{\numberline {2.3}{\ignorespaces CSPによってeval関数の実行が制限されている例}}{18}\protected@file@percent }
+\newlabel{fig:CSPbr}{{2.3}{18}}
+\@writefile{toc}{\contentsline {subsubsection}{'unsafe-inline'キーワード}{18}\protected@file@percent }
+\newlabel{CSPFE}{{2.2}{18}}
+\@writefile{lol}{\contentsline {lstlisting}{\numberline {2.2}CSPヘッダを返すWebサーバの例}{18}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{オリジンの指定}{19}\protected@file@percent }
+\newlabel{csp-self}{{2.3}{19}}
+\@writefile{lol}{\contentsline {lstlisting}{\numberline {2.3}オリジン指定の例}{19}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {2.2.2}Apacheにおける設定}{19}\protected@file@percent }
+\newlabel{httpd}{{2.4}{19}}
+\@writefile{lol}{\contentsline {lstlisting}{\numberline {2.4}ApacheにおけるCSPの設定例（httpd.conf）}{19}\protected@file@percent }
+\citation{EDGE}
+\citation{CHR}
+\@writefile{lof}{\contentsline {figure}{\numberline {2.4}{\ignorespaces オリジン指定によってスクリプトの読み込みが制限されている例}}{20}\protected@file@percent }
+\newlabel{fig:csp-origin}{{2.4}{20}}
+\@writefile{toc}{\contentsline {section}{\numberline {2.3}XSS Auditor}{20}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {2.6}{\ignorespaces X-XSS-Protectionヘッダーと挙動}}{21}\protected@file@percent }
+\newlabel{xxss}{{2.6}{21}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {2.3.1}XSS Auditorの動作例}{21}\protected@file@percent }
+\newlabel{reflected-xss-a}{{2.5}{21}}
+\@writefile{lol}{\contentsline {lstlisting}{\numberline {2.5}reflected-xss.php}{21}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{X-XSS-Protection: 0}{21}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {2.5}{\ignorespaces X-XSS-Protection: 0の動作例}}{22}\protected@file@percent }
+\newlabel{fig:fig1.png}{{2.5}{22}}
+\newlabel{0}{{2.6}{22}}
+\@writefile{lol}{\contentsline {lstlisting}{\numberline {2.6}X-XSS-Protection: 0の例（0.php）}{22}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{X-XSS-Protection: 1}{22}\protected@file@percent }
+\newlabel{1}{{2.7}{22}}
+\@writefile{lol}{\contentsline {lstlisting}{\numberline {2.7}X-XSS-Protection: 1の例（1.php）}{22}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{X-XSS-Protection: 1; mode=block}{22}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {2.6}{\ignorespaces X-XSS-Protection: 1の動作例}}{23}\protected@file@percent }
+\newlabel{fig:fig2.png}{{2.6}{23}}
+\@writefile{lof}{\contentsline {figure}{\numberline {2.7}{\ignorespaces X-XSS-Protection: 1; mode=blockの動作例}}{23}\protected@file@percent }
+\newlabel{fig:fig3.png}{{2.7}{23}}
+\newlabel{1-block}{{2.8}{23}}
+\@writefile{lol}{\contentsline {lstlisting}{\numberline {2.8}X-XSS-Protection: 1; mode=blockの例（1-mode-block.php）}{23}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {2.4}既存のXSS対策と本研究の位置づけ}{23}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {2.8}{\ignorespaces Webサービス提供の流れとXSS対策}}{24}\protected@file@percent }
+\newlabel{fig:web-service-flow}{{2.8}{24}}
+\citation{WANG2018100}
+\citation{domi}
+\citation{SpiderMonkey}
+\citation{PhantomJS}
+\citation{jscore}
+\citation{WebKit}
+\@writefile{toc}{\contentsline {chapter}{\numberline {第3章}関連研究}{25}\protected@file@percent }
+\@writefile{lof}{\addvspace {10\p@ }}
+\@writefile{lot}{\addvspace {10\p@ }}
+\@writefile{toc}{\contentsline {section}{\numberline {3.1}TT-XSS: A novel taint tracking based dynamic detection framework for DOM Cross-Site Scripting}{25}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.1.1}動機や目的}{25}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.1.2}提案手法及びシステム}{25}\protected@file@percent }
+\citation{firingrange}
+\@writefile{lot}{\contentsline {table}{\numberline {3.1}{\ignorespaces TT-XSSが対応するSink}}{26}\protected@file@percent }
+\newlabel{tt-sink}{{3.1}{26}}
+\@writefile{lot}{\contentsline {table}{\numberline {3.2}{\ignorespaces TT-XSSが対応するSource}}{26}\protected@file@percent }
+\newlabel{tt-source}{{3.2}{26}}
+\@writefile{lot}{\contentsline {table}{\numberline {3.3}{\ignorespaces Sourceとペイロードを挿入する箇所}}{26}\protected@file@percent }
+\newlabel{tt-payload}{{3.3}{26}}
+\@writefile{toc}{\contentsline {subsubsection}{テイント伝搬の記録}{26}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{攻撃シミュレーション}{26}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {3.4}{\ignorespaces テイント伝搬での検知結果}}{27}\protected@file@percent }
+\newlabel{tt-kekka}{{3.4}{27}}
+\@writefile{lot}{\contentsline {table}{\numberline {3.5}{\ignorespaces 攻撃シュミレーションによって検知された数}}{27}\protected@file@percent }
+\newlabel{tt-fire}{{3.5}{27}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.1.3}実験結果}{27}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.1.4}課題}{27}\protected@file@percent }
+\citation{tpjs}
+\citation{PhantomJS}
+\citation{jscore}
+\citation{TPJ2}
+\citation{Untrusted_Types}
+\@writefile{toc}{\contentsline {section}{\numberline {3.2}Tainted PhantomJS}{28}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.2.1}動機や目的}{28}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.2.2}システム}{28}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.2.3}課題}{28}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {3.6}{\ignorespaces Tainted PhantomJSが対応するSink}}{29}\protected@file@percent }
+\newlabel{tpjs-sink}{{3.6}{29}}
+\@writefile{lot}{\contentsline {table}{\numberline {3.7}{\ignorespaces Tainted PhantomJSが対応するSource}}{29}\protected@file@percent }
+\newlabel{tpjs-source}{{3.7}{29}}
+\citation{TT}
+\@writefile{lof}{\contentsline {figure}{\numberline {3.1}{\ignorespaces Untrusted Typesにおけるログの出力例}}{30}\protected@file@percent }
+\newlabel{fig:02_untrusted-types.png}{{3.1}{30}}
+\@writefile{toc}{\contentsline {section}{\numberline {3.3}Untrusted Types}{30}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {3.4}Trusted Typesを用いたデータフローの解析によるDOM-Based XSS脆弱性検知手法の提案}{30}\protected@file@percent }
+\citation{TrustedT89:online}
+\citation{W3C}
+\@writefile{lot}{\contentsline {table}{\numberline {3.8}{\ignorespaces Trusted Type型の種類と説明}}{31}\protected@file@percent }
+\newlabel{trustedTypesTable}{{3.8}{31}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.4.1}動機や目的}{31}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.4.2}Trusted Types}{31}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{Trusted Typesのデフォルトポリシー}{31}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {3.2}{\ignorespaces デフォルトポリシーが実行された様子}}{32}\protected@file@percent }
+\newlabel{dev}{{3.2}{32}}
+\newlabel{TrustedTypesSample}{{3.1}{32}}
+\@writefile{lol}{\contentsline {lstlisting}{\numberline {3.1}Trusted Typesのデフォルトポリシーを設定した例}{32}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.4.3}提案手法及びシステム}{32}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{データフローの検知}{32}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {3.3}{\ignorespaces 井手のシステムのフローチャート}}{33}\protected@file@percent }
+\newlabel{IdeFlow}{{3.3}{33}}
+\@writefile{lot}{\contentsline {table}{\numberline {3.9}{\ignorespaces 攻撃シミュレーションのペイロード一覧}}{34}\protected@file@percent }
+\newlabel{payloadList}{{3.9}{34}}
+\@writefile{toc}{\contentsline {subsubsection}{攻撃シュミレーション}{34}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.4.4}課題}{34}\protected@file@percent }
+\citation{epnu}
+\citation{eslint}
+\citation{テンプレートリテ57:online}
+\@writefile{lot}{\contentsline {table}{\numberline {3.10}{\ignorespaces eslint-plugin-no-unsanitizedが対応するSink}}{35}\protected@file@percent }
+\newlabel{moz-sink}{{3.10}{35}}
+\@writefile{toc}{\contentsline {section}{\numberline {3.5}eslint-plugin-no-unsanitized}{35}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.5.1}動機や目的}{35}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.5.2}システム}{35}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.5.3}システムの実行例}{36}\protected@file@percent }
+\newlabel{moz-index}{{3.2}{36}}
+\@writefile{lol}{\contentsline {lstlisting}{\numberline {3.2}index.js}{36}\protected@file@percent }
+\newlabel{moz-cmd}{{3.1}{36}}
+\@writefile{lol}{\contentsline {lstlisting}{\numberline {3.1}eslint-plugin-no-unsanitizedの実行結果}{36}\protected@file@percent }
+\citation{weko}
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.5.4}課題}{37}\protected@file@percent }
+\newlabel{fp}{{3.3}{37}}
+\@writefile{lol}{\contentsline {lstlisting}{\numberline {3.3}誤検知される例}{37}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {3.6}DOM Based XSSを防ぐための開発支援フレームワークの提案とESLintを用いた実装}{37}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.6.1}動機や目的}{37}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.6.2}提案手法及びシステム}{37}\protected@file@percent }
+\citation{ast}
+\citation{rk}
+\@writefile{lot}{\contentsline {table}{\numberline {3.11}{\ignorespaces 日浦らのシステムが対応するSink}}{38}\protected@file@percent }
+\newlabel{hiura-sink}{{3.11}{38}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.6.3}実験結果}{38}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.6.4}課題}{38}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {3.7}抽象構文解析木による不正なJavaScriptの特徴点抽出手法の提案}{38}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.7.1}動機や目的}{38}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.7.2}提案手法及びシステム}{39}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.7.3}実験結果}{39}\protected@file@percent }
+\@writefile{toc}{\contentsline {chapter}{\numberline {第4章}抽象構文木（ESTree）}{40}\protected@file@percent }
+\@writefile{lof}{\addvspace {10\p@ }}
+\@writefile{lot}{\addvspace {10\p@ }}
+\newlabel{抽象構文木（ESTree）}{{4}{40}}
+\@writefile{toc}{\contentsline {section}{\numberline {4.1}抽象構文木とESTreeの概要}{40}\protected@file@percent }
+\newlabel{ast}{{4.1}{40}}
+\@writefile{lol}{\contentsline {lstlisting}{\numberline {4.1}変数宣言を行っているソースコードの例}{40}\protected@file@percent }
+\newlabel{ESTree-example}{{4.2}{40}}
+\@writefile{lol}{\contentsline {lstlisting}{\numberline {4.2}ESTree形式の抽象構文木の例}{40}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {4.1}{\ignorespaces 抽象構文木のイメージ}}{41}\protected@file@percent }
+\newlabel{astImage}{{4.1}{41}}
+\@writefile{lot}{\contentsline {table}{\numberline {4.1}{\ignorespaces ESTreeにおける代表的なノード}}{42}\protected@file@percent }
+\newlabel{nodetype}{{4.1}{42}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.1.1}式（expression）と文（statement）}{42}\protected@file@percent }
+\newlabel{expressionANDstatement}{{4.3}{42}}
+\@writefile{lol}{\contentsline {lstlisting}{\numberline {4.3}式と文の例}{42}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {4.2}Literalノード}{43}\protected@file@percent }
+\newlabel{Literalノード}{{4.2}{43}}
+\newlabel{Literal}{{4.4}{43}}
+\@writefile{lol}{\contentsline {lstlisting}{\numberline {4.4}Literalノードを含むソースコードの例}{43}\protected@file@percent }
+\newlabel{LiteralESTree}{{4.5}{43}}
+\@writefile{lol}{\contentsline {lstlisting}{\numberline {4.5}Literalノードの例}{43}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {4.3}Identifierノード}{43}\protected@file@percent }
+\newlabel{Identifier}{{4.6}{44}}
+\@writefile{lol}{\contentsline {lstlisting}{\numberline {4.6}Identifierノードを含むソースコードの例}{44}\protected@file@percent }
+\newlabel{IdentifierESTree}{{4.7}{44}}
+\@writefile{lol}{\contentsline {lstlisting}{\numberline {4.7}Identifierノードの例}{44}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {4.4}BinaryExpressionノード}{44}\protected@file@percent }
+\newlabel{BinaryExpression}{{4.8}{44}}
+\@writefile{lol}{\contentsline {lstlisting}{\numberline {4.8}BinaryExpressionノードを含むソースコードの例}{44}\protected@file@percent }
+\newlabel{BinaryExpressionESTree}{{4.9}{44}}
+\@writefile{lol}{\contentsline {lstlisting}{\numberline {4.9}BinaryExpressionノードの例}{44}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {4.5}MemberExpressionノード}{45}\protected@file@percent }
+\newlabel{MemberExpression}{{4.10}{45}}
+\@writefile{lol}{\contentsline {lstlisting}{\numberline {4.10}MemberExpressionノードを含むソースコードの例}{45}\protected@file@percent }
+\newlabel{MemberExpressionESTree}{{4.11}{45}}
+\@writefile{lol}{\contentsline {lstlisting}{\numberline {4.11}MemberExpressionノードの例}{45}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {4.2}{\ignorespaces MemberExpressionノードのイメージ}}{46}\protected@file@percent }
+\newlabel{MemberExpressionExample}{{4.2}{46}}
+\@writefile{toc}{\contentsline {section}{\numberline {4.6}VariableDeclaratorノード}{46}\protected@file@percent }
+\newlabel{VariableDeclaratorノード}{{4.6}{46}}
+\newlabel{VariableDeclarator}{{4.12}{46}}
+\@writefile{lol}{\contentsline {lstlisting}{\numberline {4.12}VariableDeclaratorノードを含むソースコードの例}{46}\protected@file@percent }
+\newlabel{VariableDeclaratorESTree}{{4.13}{47}}
+\@writefile{lol}{\contentsline {lstlisting}{\numberline {4.13}VariableDeclaratorノードの例}{47}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {4.7}NewExpressionノード}{47}\protected@file@percent }
+\newlabel{NewExpression}{{4.14}{47}}
+\@writefile{lol}{\contentsline {lstlisting}{\numberline {4.14}NewExpressionノードを含むソースコードの例}{47}\protected@file@percent }
+\newlabel{NewExpressionESTree}{{4.15}{47}}
+\@writefile{lol}{\contentsline {lstlisting}{\numberline {4.15}NewExpressionノードの例}{47}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {4.8}AssignmentExpressionノード}{48}\protected@file@percent }
+\newlabel{AssignmentExpressionノード}{{4.8}{48}}
+\newlabel{AssignmentExpression}{{4.16}{48}}
+\@writefile{lol}{\contentsline {lstlisting}{\numberline {4.16}AssignmentExpressionノードを含むソースコードの例}{48}\protected@file@percent }
+\newlabel{AssignmentExpressionESTree}{{4.17}{48}}
+\@writefile{lol}{\contentsline {lstlisting}{\numberline {4.17}AssignmentExpressionノードの例}{48}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {4.9}FunctionDeclarationノード}{49}\protected@file@percent }
+\newlabel{FunctionDeclaration}{{4.18}{49}}
+\@writefile{lol}{\contentsline {lstlisting}{\numberline {4.18}FunctionDeclarationノードを含むソースコードの例}{49}\protected@file@percent }
+\newlabel{FunctionDeclarationESTree}{{4.19}{49}}
+\@writefile{lol}{\contentsline {lstlisting}{\numberline {4.19}FunctionDeclarationノードの例}{49}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {4.10}FunctionExpressionノード}{50}\protected@file@percent }
+\newlabel{FunctionExpression}{{4.20}{50}}
+\@writefile{lol}{\contentsline {lstlisting}{\numberline {4.20}FunctionExpressionノードを含むソースコードの例}{50}\protected@file@percent }
+\newlabel{FunctionExpressionESTree}{{4.21}{50}}
+\@writefile{lol}{\contentsline {lstlisting}{\numberline {4.21}FunctionExpressionノードの例}{50}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {4.11}ArrowFunctionExpressionノード}{51}\protected@file@percent }
+\newlabel{ArrowFunctionExpression}{{4.22}{51}}
+\@writefile{lol}{\contentsline {lstlisting}{\numberline {4.22}ArrowFunctionExpressionノードを含むソースコードの例}{51}\protected@file@percent }
+\newlabel{ArrowFunctionExpressionESTree}{{4.23}{51}}
+\@writefile{lol}{\contentsline {lstlisting}{\numberline {4.23}ArrowFunctionExpressionノードの例}{51}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {4.12}ReturnStatementノード}{52}\protected@file@percent }
+\newlabel{ReturnStatement}{{4.24}{52}}
+\@writefile{lol}{\contentsline {lstlisting}{\numberline {4.24}ReturnStatementノードを含むソースコードの例}{52}\protected@file@percent }
+\newlabel{ReturnStatementESTree}{{4.25}{52}}
+\@writefile{lol}{\contentsline {lstlisting}{\numberline {4.25}ReturnStatementノードの例}{52}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {4.13}CallExpressionノード}{53}\protected@file@percent }
+\newlabel{CallExpressionノード}{{4.13}{53}}
+\newlabel{CallExpression}{{4.26}{53}}
+\@writefile{lol}{\contentsline {lstlisting}{\numberline {4.26}CallExpressionノードを含むソースコードの例}{53}\protected@file@percent }
+\newlabel{CallExpressionESTree}{{4.27}{53}}
+\@writefile{lol}{\contentsline {lstlisting}{\numberline {4.27}CallExpressionノードの例}{53}\protected@file@percent }
+\citation{Nodejs56:online}
+\citation{npm}
+\@writefile{toc}{\contentsline {chapter}{\numberline {第5章}技術解説}{55}\protected@file@percent }
+\@writefile{lof}{\addvspace {10\p@ }}
+\@writefile{lot}{\addvspace {10\p@ }}
+\@writefile{toc}{\contentsline {section}{\numberline {5.1}Node.js}{55}\protected@file@percent }
+\newlabel{aptInstallNode}{{5.1}{55}}
+\@writefile{lol}{\contentsline {lstlisting}{\numberline {5.1}Node.jsとnpmのインストール}{55}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.1.1}npmパッケージのインストール}{55}\protected@file@percent }
+\newlabel{npminstallPackage}{{5.2}{55}}
+\@writefile{lol}{\contentsline {lstlisting}{\numberline {5.2}npmパッケージのインストール}{55}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.1.2}package.json}{55}\protected@file@percent }
+\citation{npxnpmDo60:online}
+\citation{servenpm6:online}
+\citation{eslint}
+\citation{eslintes42:online}
+\newlabel{packagejson}{{5.1}{56}}
+\@writefile{lol}{\contentsline {lstlisting}{\numberline {5.1}package.jsonの例}{56}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.1.3}npx}{56}\protected@file@percent }
+\newlabel{npx}{{5.3}{56}}
+\@writefile{lol}{\contentsline {lstlisting}{\numberline {5.3}npxを用いたnpmパッケージの実行}{56}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {5.2}ESLint}{56}\protected@file@percent }
+\citation{RulesESL64:online}
+\newlabel{install-eslint}{{5.4}{57}}
+\@writefile{lol}{\contentsline {lstlisting}{\numberline {5.4}ESLintのインストールコマンド}{57}\protected@file@percent }
+\newlabel{eslintrc}{{5.5}{57}}
+\@writefile{lol}{\contentsline {lstlisting}{\numberline {5.5}ESLintの設定ファイル（.eslintrc.js）の例}{57}\protected@file@percent }
+\newlabel{eslintrc-no-var}{{5.6}{57}}
+\@writefile{lol}{\contentsline {lstlisting}{\numberline {5.6}no-varルールを追加したESLintの設定ファイル（.eslintrc.js）の例}{57}\protected@file@percent }
+\citation{VSCODE}
+\citation{VSCODEES}
+\@writefile{lof}{\contentsline {figure}{\numberline {5.1}{\ignorespaces Visual Studio CodeにおけるESLintの動作例}}{58}\protected@file@percent }
+\newlabel{fig:vsc}{{5.1}{58}}
+\newlabel{indexJs}{{5.2}{58}}
+\@writefile{lol}{\contentsline {lstlisting}{\numberline {5.2}ESLintの実行対象（index.js）}{58}\protected@file@percent }
+\newlabel{esl}{{5.7}{58}}
+\@writefile{lol}{\contentsline {lstlisting}{\numberline {5.7}ESLintの実行例}{58}\protected@file@percent }
+\citation{ERPD}
+\citation{EPLH}
+\@writefile{toc}{\contentsline {chapter}{\numberline {第6章}本研究のシステム}{59}\protected@file@percent }
+\@writefile{lof}{\addvspace {10\p@ }}
+\@writefile{lot}{\addvspace {10\p@ }}
+\@writefile{toc}{\contentsline {section}{\numberline {6.1}システムの概要}{59}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {6.2}システムの実行環境}{59}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {6.1}{\ignorespaces 本システムのながれ}}{60}\protected@file@percent }
+\newlabel{fig:abst}{{6.1}{60}}
+\@writefile{lot}{\contentsline {table}{\numberline {6.1}{\ignorespaces 本システムの動作確認済み環境}}{60}\protected@file@percent }
+\newlabel{ENV}{{6.1}{60}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {6.2.1}ESLintの設定ファイル}{61}\protected@file@percent }
+\newlabel{eslintrc-exp}{{6.1}{61}}
+\@writefile{lol}{\contentsline {lstlisting}{\numberline {6.1}.eslintrc.jsの例}{61}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {6.2.2}CLIによる実行}{61}\protected@file@percent }
+\citation{VSCODE}
+\citation{VSCODEES}
+\newlabel{EXSAMP}{{6.1}{62}}
+\@writefile{lol}{\contentsline {lstlisting}{\numberline {6.1}CLIにおける本システムの実行例}{62}\protected@file@percent }
+\newlabel{ESJSON}{{6.2}{62}}
+\@writefile{lol}{\contentsline {lstlisting}{\numberline {6.2}JSON形式での出力例}{62}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {6.2.3}ソースコードエディタ（VSCode）における実行}{62}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {6.2}{\ignorespaces Visual Studio Codeにおける本システムの動作例}}{63}\protected@file@percent }
+\newlabel{fig:RED}{{6.2}{63}}
+\@writefile{toc}{\contentsline {subsubsection}{修正案の提示と適用}{63}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {6.3}{\ignorespaces 検知されたSinkに電球マークが表示されている様子}}{63}\protected@file@percent }
+\newlabel{fig:suggestion0}{{6.3}{63}}
+\@writefile{lof}{\contentsline {figure}{\numberline {6.4}{\ignorespaces 修正案が提示されている様子}}{64}\protected@file@percent }
+\newlabel{fig:suggestion1}{{6.4}{64}}
+\@writefile{lof}{\contentsline {figure}{\numberline {6.5}{\ignorespaces 修正案が適用された様子}}{64}\protected@file@percent }
+\newlabel{fig:suggestion2}{{6.5}{64}}
+\@writefile{toc}{\contentsline {section}{\numberline {6.3}ESLintカスタムルールによるDOM-Based XSS脆弱性の検知}{64}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {6.3.1}Sink，Source，サニタイズ関数の定義}{64}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {6.6}{\ignorespaces メインプログラムのフローチャート}}{65}\protected@file@percent }
+\newlabel{fig:main}{{6.6}{65}}
+\newlabel{sinkDef}{{6.2}{66}}
+\@writefile{lol}{\contentsline {lstlisting}{\numberline {6.2}Sinkの定義}{66}\protected@file@percent }
+\newlabel{sourceDef}{{6.3}{67}}
+\@writefile{lol}{\contentsline {lstlisting}{\numberline {6.3}Sourceの定義}{67}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {6.7}{\ignorespaces 本システムのモジュールの依存関係(一部)}}{68}\protected@file@percent }
+\newlabel{fig:graph}{{6.7}{68}}
+\newlabel{sanitizedDef}{{6.4}{68}}
+\@writefile{lol}{\contentsline {lstlisting}{\numberline {6.4}サニタイズ関数の定義}{68}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {6.3.2}Variableの探索}{68}\protected@file@percent }
+\newlabel{max-call}{{6.3}{69}}
+\@writefile{lol}{\contentsline {lstlisting}{\numberline {6.3}Maximum call stack size exceededの例}{69}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {6.3.3}Eventの探索}{69}\protected@file@percent }
+\newlabel{addEventListener}{{6.5}{69}}
+\@writefile{lol}{\contentsline {lstlisting}{\numberline {6.5}addEventListener関数の例}{69}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {6.3.4}Sourceや変数の探索（findRefs関数）}{69}\protected@file@percent }
+\citation{find-variable}
+\@writefile{lof}{\contentsline {figure}{\numberline {6.8}{\ignorespaces findRefs関数のフローチャート}}{70}\protected@file@percent }
+\newlabel{fig:findRefs}{{6.8}{70}}
+\@writefile{lof}{\contentsline {figure}{\numberline {6.9}{\ignorespaces location.hash.substr(1)の抽象構文木のイメージ}}{71}\protected@file@percent }
+\newlabel{fig:substr}{{6.9}{71}}
+\@writefile{toc}{\contentsline {subsubsection}{参照ノードの探索}{71}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{参照ノード群から不要なノードを除外}{71}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{checkSink関数の呼び出し}{72}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {6.3.5}Sinkの確認や変数の追跡（checkSink関数）}{72}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{BinaryExpressionノードとMemberExpressionノード}{72}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{ReturnStatementノード}{72}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{VariableDeclaratorノード}{72}\protected@file@percent }
+\newlabel{RF1}{73}
+\@writefile{lof}{\contentsline {figure}{\numberline {6.10}{\ignorespaces checkSink関数のフローチャート}}{73}\protected@file@percent }
+\newlabel{fig:checkSink}{{6.10}{73}}
+\@writefile{toc}{\contentsline {subsubsection}{NewExpressionノード}{74}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{AssignmentExpressionノード}{74}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{CallExpressionノード}{74}\protected@file@percent }
+\newlabel{func-follow}{{6.6}{75}}
+\@writefile{lol}{\contentsline {lstlisting}{\numberline {6.6}関数を追跡する必要のある例}{75}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{その他のノード}{75}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{修正案の提示}{75}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {6.4}システムの動作例}{75}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {6.4.1}VariableのSource}{75}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {6.11}{\ignorespaces document.write-location.hashサンプルの検知結果}}{76}\protected@file@percent }
+\newlabel{fig:example-variable-vscode}{{6.11}{76}}
+\newlabel{src:example-variable}{{6.7}{76}}
+\@writefile{lol}{\contentsline {lstlisting}{\numberline {6.7}document.write-location.hashサンプル}{76}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{locationの探索}{76}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {6.12}{\ignorespaces document.write-location.hashサンプルの探索ログ全体}}{77}\protected@file@percent }
+\newlabel{fig:example-variable}{{6.12}{77}}
+\@writefile{toc}{\contentsline {subsubsection}{location，document，localStorage，sessionStorageの探索}{78}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{Eventの探索}{78}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {6.4.2}EventのSource}{78}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {6.13}{\ignorespaces locationの探索ログ}}{79}\protected@file@percent }
+\newlabel{fig:example-variable-window}{{6.13}{79}}
+\@writefile{lof}{\contentsline {figure}{\numberline {6.14}{\ignorespaces location，document，localStorage，sessionStorageの探索ログ}}{80}\protected@file@percent }
+\newlabel{fig:example-variable-location-document}{{6.14}{80}}
+\@writefile{lof}{\contentsline {figure}{\numberline {6.15}{\ignorespaces Eventの探索ログ}}{80}\protected@file@percent }
+\newlabel{fig:example-variable-event}{{6.15}{80}}
+\@writefile{lof}{\contentsline {figure}{\numberline {6.16}{\ignorespaces eval-keyupEventサンプルの検知結果}}{80}\protected@file@percent }
+\newlabel{fig:example-event-vscode}{{6.16}{80}}
+\@writefile{lof}{\contentsline {figure}{\numberline {6.17}{\ignorespaces Eventの探索ログ（一部）}}{81}\protected@file@percent }
+\newlabel{fig:example-event_event}{{6.17}{81}}
+\@writefile{lof}{\contentsline {figure}{\numberline {6.18}{\ignorespaces eval-localstorage\_asyncサンプルの検知結果}}{83}\protected@file@percent }
+\newlabel{fig:example-async-vscode}{{6.18}{83}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {6.4.3}関数の追跡}{83}\protected@file@percent }
+\newlabel{src:example-async}{{6.8}{83}}
+\@writefile{lol}{\contentsline {lstlisting}{\numberline {6.8}eval-localStorage\_asyncサンプル}{83}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {6.19}{\ignorespaces localStorageの探索ログ}}{85}\protected@file@percent }
+\newlabel{fig:example-async_localStorage}{{6.19}{85}}
+\citation{xss-test}
+\citation{firingrange}
+\@writefile{toc}{\contentsline {chapter}{\numberline {第7章}テスト環境（xss-test）}{86}\protected@file@percent }
+\@writefile{lof}{\addvspace {10\p@ }}
+\@writefile{lot}{\addvspace {10\p@ }}
+\@writefile{toc}{\contentsline {section}{\numberline {7.1}xss-test}{86}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {7.2}xss-testに含まれるテストサンプル}{86}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {7.3}正検知サンプル}{86}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {7.1}{\ignorespaces xss-testに含まれている正検知サンプルの概要}}{86}\protected@file@percent }
+\newlabel{tab:xss-test-TrueDetail}{{7.1}{86}}
+\@writefile{lot}{\contentsline {table}{\numberline {7.2}{\ignorespaces xss-testに含まれているサニタイズサンプルの概要}}{87}\protected@file@percent }
+\newlabel{tab:xss-test-falseDetail}{{7.2}{87}}
+\@writefile{lot}{\contentsline {table}{\numberline {7.3}{\ignorespaces Firing Rangeのカテゴリ}}{87}\protected@file@percent }
+\newlabel{tab:category}{{7.3}{87}}
+\gdef \LT@iv {\LT@entry 
+    {5}{80.02708pt}\LT@entry 
+    {5}{122.60582pt}\LT@entry 
+    {5}{184.68704pt}}
+\@writefile{toc}{\contentsline {section}{\numberline {7.4}オリジナルサンプル}{88}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {7.4}{オリジナルサンプルの一覧}}{88}\protected@file@percent }
+\newlabel{original_sample}{{7.4}{88}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {7.4.1}eval関数の引数にSinkが存在するサンプル}{88}\protected@file@percent }
+\newlabel{in-eval}{{7.1}{88}}
+\@writefile{lol}{\contentsline {lstlisting}{\numberline {7.1}eval関数の引数にSinkが存在するサンプル}{88}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{importを用いて外部ファイルが呼び出されるサンプル}{89}\protected@file@percent }
+\newlabel{import}{{7.2}{89}}
+\@writefile{lol}{\contentsline {lstlisting}{\numberline {7.2}importを経由するサンプル}{89}\protected@file@percent }
+\newlabel{eval-import}{{7.3}{89}}
+\@writefile{lol}{\contentsline {lstlisting}{\numberline {7.3}eval\_import.js}{89}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {7.4.2}クラスを用いたサンプル}{89}\protected@file@percent }
+\newlabel{class}{{7.4}{89}}
+\@writefile{lol}{\contentsline {lstlisting}{\numberline {7.4}クラスを経由するサンプル}{89}\protected@file@percent }
+\citation{PromiseJ14:online}
+\@writefile{toc}{\contentsline {subsection}{\numberline {7.4.3}Promiseを用いたサンプル}{90}\protected@file@percent }
+\newlabel{promise_then}{{7.5}{90}}
+\@writefile{lol}{\contentsline {lstlisting}{\numberline {7.5}Promise-thenを使用するサンプル}{90}\protected@file@percent }
+\newlabel{promise_await}{{7.6}{90}}
+\@writefile{lol}{\contentsline {lstlisting}{\numberline {7.6}Promise-awaitを使用するサンプル}{90}\protected@file@percent }
+\citation{elementi5:online}
+\citation{Elemento65:online}
+\@writefile{toc}{\contentsline {subsection}{\numberline {7.4.4}Sinkがelement.insertAdjacentHTMLであるサンプル}{91}\protected@file@percent }
+\newlabel{sample-insertAdjacentHTML}{{7.7}{91}}
+\@writefile{lol}{\contentsline {lstlisting}{\numberline {7.7}SinkがElement.insertAdjacentHTMLであるサンプル}{91}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {7.4.5}SinkがElement.outerHTMLのサンプル}{91}\protected@file@percent }
+\newlabel{sample-outerHTML}{{7.8}{91}}
+\@writefile{lol}{\contentsline {lstlisting}{\numberline {7.8}SinkがElement.outerHTMLであるサンプル}{91}\protected@file@percent }
+\citation{cure53DO57}
+\@writefile{toc}{\contentsline {section}{\numberline {7.5}サニタイズサンプル}{92}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {7.5.1}DOMPurify}{92}\protected@file@percent }
+\newlabel{purify}{{7.9}{92}}
+\@writefile{lol}{\contentsline {lstlisting}{\numberline {7.9}DOMPurifyの利用例}{92}\protected@file@percent }
+\newlabel{dirty}{{7.10}{92}}
+\@writefile{lol}{\contentsline {lstlisting}{\numberline {7.10}無害化前のHTML}{92}\protected@file@percent }
+\newlabel{clean}{{7.11}{93}}
+\@writefile{lol}{\contentsline {lstlisting}{\numberline {7.11}無害化後のHTML}{93}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {7.6}テストサンプルから除外したサンプル}{93}\protected@file@percent }
+\newlabel{inline-script-sample}{{7.12}{93}}
+\@writefile{lol}{\contentsline {lstlisting}{\numberline {7.12}インラインスクリプトの例}{93}\protected@file@percent }
+\newlabel{import-script-sample}{{7.13}{93}}
+\@writefile{lol}{\contentsline {lstlisting}{\numberline {7.13}外部スクリプトを読み込む例}{93}\protected@file@percent }
+\gdef \LT@v {\LT@entry 
+    {5}{116.08228pt}\LT@entry 
+    {5}{156.78879pt}\LT@entry 
+    {5}{90.98114pt}}
+\@writefile{lot}{\contentsline {table}{\numberline {7.5}{テストサンプルから除外したサンプル}}{94}\protected@file@percent }
+\newlabel{excludedSample}{{7.5}{94}}
+\@writefile{toc}{\contentsline {section}{\numberline {7.7}参照元のサンプルを改変したサンプル}{94}\protected@file@percent }
+\gdef \LT@vi {\LT@entry 
+    {5}{116.08228pt}\LT@entry 
+    {5}{154.89575pt}\LT@entry 
+    {5}{91.63808pt}}
+\@writefile{lot}{\contentsline {table}{\numberline {7.6}{参照元のサンプルを改変したサンプル一覧}}{95}\protected@file@percent }
+\newlabel{changedSample}{{7.6}{95}}
+\citation{VitestAb24:online}
+\citation{VitestUI90:online}
+\citation{servehan28:online}
+\newlabel{addCode}{{7.14}{96}}
+\@writefile{lol}{\contentsline {lstlisting}{\numberline {7.14}cookie-eval\_asyncサンプルのAsync trigger}{96}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {7.8}xss-testの構成と導入}{96}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {7.7}{\ignorespaces xss-testディレクトリの中身}}{97}\protected@file@percent }
+\newlabel{xss-test-directory}{{7.7}{97}}
+\newlabel{xss-test_directory}{{7.1}{97}}
+\@writefile{lol}{\contentsline {lstlisting}{\numberline {7.1}xss-testのディレクトリ構成}{97}\protected@file@percent }
+\newlabel{submoduleAdd}{{7.2}{97}}
+\@writefile{lol}{\contentsline {lstlisting}{\numberline {7.2}サブモジュールの取り込み}{97}\protected@file@percent }
+\newlabel{vitest-Install}{{7.3}{97}}
+\@writefile{lol}{\contentsline {lstlisting}{\numberline {7.3}xss-test実行に必要なパッケージのインストール}{97}\protected@file@percent }
+\newlabel{vite.config.ts}{{7.15}{97}}
+\@writefile{lol}{\contentsline {lstlisting}{\numberline {7.15}vite.config.tsファイル}{97}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {7.9}テストの設定}{98}\protected@file@percent }
+\newlabel{xss-test.mjs}{{7.16}{98}}
+\@writefile{lol}{\contentsline {lstlisting}{\numberline {7.16}xss-test.mjsの記述例}{98}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {7.9.1}assertXSS関数}{98}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {7.8}{\ignorespaces テスト実行時のオプション}}{99}\protected@file@percent }
+\newlabel{options}{{7.8}{99}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {7.9.2}assertSnapshotXSS関数}{99}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {7.9.3}setting変数}{99}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {7.9.4}package.jsonへの追加}{99}\protected@file@percent }
+\newlabel{addpackage.json}{{7.17}{99}}
+\@writefile{lol}{\contentsline {lstlisting}{\numberline {7.17}追加するscriptsプロパティ}{99}\protected@file@percent }
+\newlabel{execTest}{{7.4}{99}}
+\@writefile{lol}{\contentsline {lstlisting}{\numberline {7.4}テストの実行}{99}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {7.1}{\ignorespaces テスト実行の様子}}{100}\protected@file@percent }
+\newlabel{vitest-ui-sample}{{7.1}{100}}
+\@writefile{toc}{\contentsline {chapter}{\numberline {第8章}実験と考察}{101}\protected@file@percent }
+\@writefile{lof}{\addvspace {10\p@ }}
+\@writefile{lot}{\addvspace {10\p@ }}
+\@writefile{toc}{\contentsline {section}{\numberline {8.1}検知精度の実験と考察}{101}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {8.1.1}正検知精度の実験}{101}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{Firing Rangeからのサンプル}{101}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {8.1}{Address DOM XSSカテゴリの検知結果}}{101}\protected@file@percent }
+\newlabel{address_list}{{8.1}{101}}
+\gdef \LT@vii {\LT@entry 
+    {6}{107.37819pt}\LT@entry 
+    {5}{151.92773pt}\LT@entry 
+    {1}{38.24974pt}\LT@entry 
+    {5}{30.08594pt}\LT@entry 
+    {1}{46.63991pt}}
+\@writefile{lot}{\contentsline {table}{\numberline {8.2}{DOM XSSカテゴリの検知結果}}{102}\protected@file@percent }
+\newlabel{dom_list}{{8.2}{102}}
+\gdef \LT@viii {\LT@entry 
+    {7}{154.89575pt}\LT@entry 
+    {6}{158.73878pt}\LT@entry 
+    {1}{38.24974pt}\LT@entry 
+    {5}{30.08594pt}\LT@entry 
+    {1}{46.63991pt}}
+\@writefile{lot}{\contentsline {table}{\numberline {8.3}{URL-based DOM XSSカテゴリの検知結果}}{104}\protected@file@percent }
+\newlabel{Urldom_list}{{8.3}{104}}
+\gdef \LT@ix {\LT@entry 
+    {6}{88.18672pt}\LT@entry 
+    {5}{138.17592pt}\LT@entry 
+    {1}{38.24974pt}\LT@entry 
+    {5}{30.08594pt}\LT@entry 
+    {1}{46.63991pt}}
+\@writefile{toc}{\contentsline {subsubsection}{オリジナルのサンプル}{105}\protected@file@percent }
+\gdef \LT@x {\LT@entry 
+    {5}{122.60582pt}\LT@entry 
+    {5}{185.08704pt}\LT@entry 
+    {1}{38.24974pt}\LT@entry 
+    {5}{30.08594pt}\LT@entry 
+    {1}{46.63991pt}}
+\@writefile{lot}{\contentsline {table}{\numberline {8.5}{\ignorespaces 誤検知精度の実験結果}}{106}\protected@file@percent }
+\newlabel{false-positive}{{8.5}{106}}
+\@writefile{lot}{\contentsline {table}{\numberline {8.4}{オリジナルサンプルの検知結果}}{106}\protected@file@percent }
+\newlabel{original_list}{{8.4}{106}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {8.1.2}誤検知精度の実験}{106}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {8.1.3}検知精度の考察}{106}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{検査対象外の箇所に脆弱性が存在するサンプル}{107}\protected@file@percent }
+\newlabel{jshref}{{8.1}{107}}
+\@writefile{lol}{\contentsline {lstlisting}{\numberline {8.1}javascripturi-jshrefサンプル}{107}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{静的解析では検知が難しいサンプル}{107}\protected@file@percent }
+\newlabel{in-eval-exp}{{8.2}{107}}
+\@writefile{lol}{\contentsline {lstlisting}{\numberline {8.2}eval内に脆弱なフローが存在するサンプル}{107}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{外部ファイルを参照するサンプル}{108}\protected@file@percent }
+\newlabel{import-exp}{{8.3}{108}}
+\@writefile{lol}{\contentsline {lstlisting}{\numberline {8.3}importを経由するサンプル}{108}\protected@file@percent }
+\newlabel{eval-import-exp}{{8.4}{108}}
+\@writefile{lol}{\contentsline {lstlisting}{\numberline {8.4}eval\_import.js}{108}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{文法や値の追跡に対応していないサンプル}{108}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {8.6}{\ignorespaces 実験に用いたマシンスペック}}{109}\protected@file@percent }
+\newlabel{ENVP}{{8.6}{109}}
+\newlabel{class-exp}{{8.5}{109}}
+\@writefile{lol}{\contentsline {lstlisting}{\numberline {8.5}クラスを経由するサンプル}{109}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {8.2}パフォーマンスの実験}{109}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {8.7}{\ignorespaces 実行時間の結果}}{110}\protected@file@percent }
+\newlabel{performance}{{8.7}{110}}
+\newlabel{cmd:ast-xss-time}{{8.1}{110}}
+\@writefile{lol}{\contentsline {lstlisting}{\numberline {8.1}本システムの計測コマンド}{110}\protected@file@percent }
+\newlabel{cmd:tpjs2-time}{{8.2}{110}}
+\@writefile{lol}{\contentsline {lstlisting}{\numberline {8.2}tpjs2の計測コマンド}{110}\protected@file@percent }
+\newlabel{cmd:tt-time}{{8.3}{110}}
+\@writefile{lol}{\contentsline {lstlisting}{\numberline {8.3}Trusted Typesを用いたシステムの計測コマンド}{110}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {8.2.1}実行時間の結果と考察}{110}\protected@file@percent }
+\@writefile{toc}{\contentsline {chapter}{\numberline {第9章}おわりに}{111}\protected@file@percent }
+\@writefile{lof}{\addvspace {10\p@ }}
+\@writefile{lot}{\addvspace {10\p@ }}
+\bibstyle{junsrt}
+\bibdata{Reference}
+\newlabel{overwrite}{{9.1}{112}}
+\@writefile{lol}{\contentsline {lstlisting}{\numberline {9.1}Source由来の値を格納した変数の値が書き換わる例}{112}\protected@file@percent }
+\bibcite{JVN}{1}
+\bibcite{CWE}{2}
+\bibcite{WAF}{3}
+\bibcite{CSP}{4}
+\bibcite{CSP3}{5}
+\bibcite{EDGE}{6}
+\bibcite{CHR}{7}
+\bibcite{WANG2018100}{8}
+\bibcite{domi}{9}
+\bibcite{SpiderMonkey}{10}
+\bibcite{PhantomJS}{11}
+\bibcite{jscore}{12}
+\bibcite{WebKit}{13}
+\bibcite{firingrange}{14}
+\bibcite{tpjs}{15}
+\bibcite{TPJ2}{16}
+\bibcite{Untrusted_Types}{17}
+\bibcite{TT}{18}
+\bibcite{TrustedT89:online}{19}
+\bibcite{W3C}{20}
+\bibcite{epnu}{21}
+\bibcite{eslint}{22}
+\bibcite{テンプレートリテ57:online}{23}
+\bibcite{weko}{24}
+\bibcite{ast}{25}
+\bibcite{rk}{26}
+\bibcite{Nodejs56:online}{27}
+\bibcite{npm}{28}
+\bibcite{npxnpmDo60:online}{29}
+\bibcite{servenpm6:online}{30}
+\bibcite{eslintes42:online}{31}
+\bibcite{RulesESL64:online}{32}
+\bibcite{VSCODE}{33}
+\bibcite{VSCODEES}{34}
+\bibcite{ERPD}{35}
+\bibcite{EPLH}{36}
+\bibcite{find-variable}{37}
+\bibcite{xss-test}{38}
+\bibcite{PromiseJ14:online}{39}
+\bibcite{elementi5:online}{40}
+\bibcite{Elemento65:online}{41}
+\bibcite{cure53DO57}{42}
+\bibcite{VitestAb24:online}{43}
+\bibcite{VitestUI90:online}{44}
+\bibcite{servehan28:online}{45}

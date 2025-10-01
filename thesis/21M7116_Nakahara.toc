@@ -1,0 +1,148 @@
+\contentsline {chapter}{\numberline {第1章}Cross Site Scripting（XSS）}{2}%
+\contentsline {section}{\numberline {1.1}XSSの概要と種類}{2}%
+\contentsline {section}{\numberline {1.2}Reflected XSS}{2}%
+\contentsline {subsection}{\numberline {1.2.1}Reflected XSSの例}{2}%
+\contentsline {section}{\numberline {1.3}Stored XSS}{4}%
+\contentsline {subsection}{\numberline {1.3.1}Stored XSSの例}{4}%
+\contentsline {section}{\numberline {1.4}DOM-Based XSS}{6}%
+\contentsline {subsection}{\numberline {1.4.1}DOM-Based XSSの例}{6}%
+\contentsline {section}{\numberline {1.5}本研究が対象とするSource}{8}%
+\contentsline {section}{\numberline {1.6}本研究が対象とするSink}{10}%
+\contentsline {chapter}{\numberline {第2章}既存のXSS対策}{13}%
+\contentsline {section}{\numberline {2.1}Web Application Firewall（WAF）}{13}%
+\contentsline {subsection}{\numberline {2.1.1}検査機能}{13}%
+\contentsline {subsection}{\numberline {2.1.2}処理機能}{15}%
+\contentsline {subsection}{\numberline {2.1.3}ログ機能}{15}%
+\contentsline {section}{\numberline {2.2}Content Security Policy（CSP）}{15}%
+\contentsline {subsection}{\numberline {2.2.1}CSPの動作例（script-srcディレクティブ）}{17}%
+\contentsline {subsubsection}{'unsafe-inline'キーワード}{18}%
+\contentsline {subsubsection}{オリジンの指定}{19}%
+\contentsline {subsection}{\numberline {2.2.2}Apacheにおける設定}{19}%
+\contentsline {section}{\numberline {2.3}XSS Auditor}{20}%
+\contentsline {subsection}{\numberline {2.3.1}XSS Auditorの動作例}{21}%
+\contentsline {subsubsection}{X-XSS-Protection: 0}{21}%
+\contentsline {subsubsection}{X-XSS-Protection: 1}{22}%
+\contentsline {subsubsection}{X-XSS-Protection: 1; mode=block}{22}%
+\contentsline {section}{\numberline {2.4}既存のXSS対策と本研究の位置づけ}{23}%
+\contentsline {chapter}{\numberline {第3章}関連研究}{25}%
+\contentsline {section}{\numberline {3.1}TT-XSS: A novel taint tracking based dynamic detection framework for DOM Cross-Site Scripting}{25}%
+\contentsline {subsection}{\numberline {3.1.1}動機や目的}{25}%
+\contentsline {subsection}{\numberline {3.1.2}提案手法及びシステム}{25}%
+\contentsline {subsubsection}{テイント伝搬の記録}{26}%
+\contentsline {subsubsection}{攻撃シミュレーション}{26}%
+\contentsline {subsection}{\numberline {3.1.3}実験結果}{27}%
+\contentsline {subsection}{\numberline {3.1.4}課題}{27}%
+\contentsline {section}{\numberline {3.2}Tainted PhantomJS}{28}%
+\contentsline {subsection}{\numberline {3.2.1}動機や目的}{28}%
+\contentsline {subsection}{\numberline {3.2.2}システム}{28}%
+\contentsline {subsection}{\numberline {3.2.3}課題}{28}%
+\contentsline {section}{\numberline {3.3}Untrusted Types}{30}%
+\contentsline {section}{\numberline {3.4}Trusted Typesを用いたデータフローの解析によるDOM-Based XSS脆弱性検知手法の提案}{30}%
+\contentsline {subsection}{\numberline {3.4.1}動機や目的}{31}%
+\contentsline {subsection}{\numberline {3.4.2}Trusted Types}{31}%
+\contentsline {subsubsection}{Trusted Typesのデフォルトポリシー}{31}%
+\contentsline {subsection}{\numberline {3.4.3}提案手法及びシステム}{32}%
+\contentsline {subsubsection}{データフローの検知}{32}%
+\contentsline {subsubsection}{攻撃シュミレーション}{34}%
+\contentsline {subsection}{\numberline {3.4.4}課題}{34}%
+\contentsline {section}{\numberline {3.5}eslint-plugin-no-unsanitized}{35}%
+\contentsline {subsection}{\numberline {3.5.1}動機や目的}{35}%
+\contentsline {subsection}{\numberline {3.5.2}システム}{35}%
+\contentsline {subsection}{\numberline {3.5.3}システムの実行例}{36}%
+\contentsline {subsection}{\numberline {3.5.4}課題}{37}%
+\contentsline {section}{\numberline {3.6}DOM Based XSSを防ぐための開発支援フレームワークの提案とESLintを用いた実装}{37}%
+\contentsline {subsection}{\numberline {3.6.1}動機や目的}{37}%
+\contentsline {subsection}{\numberline {3.6.2}提案手法及びシステム}{37}%
+\contentsline {subsection}{\numberline {3.6.3}実験結果}{38}%
+\contentsline {subsection}{\numberline {3.6.4}課題}{38}%
+\contentsline {section}{\numberline {3.7}抽象構文解析木による不正なJavaScriptの特徴点抽出手法の提案}{38}%
+\contentsline {subsection}{\numberline {3.7.1}動機や目的}{38}%
+\contentsline {subsection}{\numberline {3.7.2}提案手法及びシステム}{39}%
+\contentsline {subsection}{\numberline {3.7.3}実験結果}{39}%
+\contentsline {chapter}{\numberline {第4章}抽象構文木（ESTree）}{40}%
+\contentsline {section}{\numberline {4.1}抽象構文木とESTreeの概要}{40}%
+\contentsline {subsection}{\numberline {4.1.1}式（expression）と文（statement）}{42}%
+\contentsline {section}{\numberline {4.2}Literalノード}{43}%
+\contentsline {section}{\numberline {4.3}Identifierノード}{43}%
+\contentsline {section}{\numberline {4.4}BinaryExpressionノード}{44}%
+\contentsline {section}{\numberline {4.5}MemberExpressionノード}{45}%
+\contentsline {section}{\numberline {4.6}VariableDeclaratorノード}{46}%
+\contentsline {section}{\numberline {4.7}NewExpressionノード}{47}%
+\contentsline {section}{\numberline {4.8}AssignmentExpressionノード}{48}%
+\contentsline {section}{\numberline {4.9}FunctionDeclarationノード}{49}%
+\contentsline {section}{\numberline {4.10}FunctionExpressionノード}{50}%
+\contentsline {section}{\numberline {4.11}ArrowFunctionExpressionノード}{51}%
+\contentsline {section}{\numberline {4.12}ReturnStatementノード}{52}%
+\contentsline {section}{\numberline {4.13}CallExpressionノード}{53}%
+\contentsline {chapter}{\numberline {第5章}技術解説}{55}%
+\contentsline {section}{\numberline {5.1}Node.js}{55}%
+\contentsline {subsection}{\numberline {5.1.1}npmパッケージのインストール}{55}%
+\contentsline {subsection}{\numberline {5.1.2}package.json}{55}%
+\contentsline {subsection}{\numberline {5.1.3}npx}{56}%
+\contentsline {section}{\numberline {5.2}ESLint}{56}%
+\contentsline {chapter}{\numberline {第6章}本研究のシステム}{59}%
+\contentsline {section}{\numberline {6.1}システムの概要}{59}%
+\contentsline {section}{\numberline {6.2}システムの実行環境}{59}%
+\contentsline {subsection}{\numberline {6.2.1}ESLintの設定ファイル}{61}%
+\contentsline {subsection}{\numberline {6.2.2}CLIによる実行}{61}%
+\contentsline {subsection}{\numberline {6.2.3}ソースコードエディタ（VSCode）における実行}{62}%
+\contentsline {subsubsection}{修正案の提示と適用}{63}%
+\contentsline {section}{\numberline {6.3}ESLintカスタムルールによるDOM-Based XSS脆弱性の検知}{64}%
+\contentsline {subsection}{\numberline {6.3.1}Sink，Source，サニタイズ関数の定義}{64}%
+\contentsline {subsection}{\numberline {6.3.2}Variableの探索}{68}%
+\contentsline {subsection}{\numberline {6.3.3}Eventの探索}{69}%
+\contentsline {subsection}{\numberline {6.3.4}Sourceや変数の探索（findRefs関数）}{69}%
+\contentsline {subsubsection}{参照ノードの探索}{71}%
+\contentsline {subsubsection}{参照ノード群から不要なノードを除外}{71}%
+\contentsline {subsubsection}{checkSink関数の呼び出し}{72}%
+\contentsline {subsection}{\numberline {6.3.5}Sinkの確認や変数の追跡（checkSink関数）}{72}%
+\contentsline {subsubsection}{BinaryExpressionノードとMemberExpressionノード}{72}%
+\contentsline {subsubsection}{ReturnStatementノード}{72}%
+\contentsline {subsubsection}{VariableDeclaratorノード}{72}%
+\contentsline {subsubsection}{NewExpressionノード}{74}%
+\contentsline {subsubsection}{AssignmentExpressionノード}{74}%
+\contentsline {subsubsection}{CallExpressionノード}{74}%
+\contentsline {subsubsection}{その他のノード}{75}%
+\contentsline {subsubsection}{修正案の提示}{75}%
+\contentsline {section}{\numberline {6.4}システムの動作例}{75}%
+\contentsline {subsection}{\numberline {6.4.1}VariableのSource}{75}%
+\contentsline {subsubsection}{locationの探索}{76}%
+\contentsline {subsubsection}{location，document，localStorage，sessionStorageの探索}{78}%
+\contentsline {subsubsection}{Eventの探索}{78}%
+\contentsline {subsection}{\numberline {6.4.2}EventのSource}{78}%
+\contentsline {subsection}{\numberline {6.4.3}関数の追跡}{83}%
+\contentsline {chapter}{\numberline {第7章}テスト環境（xss-test）}{86}%
+\contentsline {section}{\numberline {7.1}xss-test}{86}%
+\contentsline {section}{\numberline {7.2}xss-testに含まれるテストサンプル}{86}%
+\contentsline {section}{\numberline {7.3}正検知サンプル}{86}%
+\contentsline {section}{\numberline {7.4}オリジナルサンプル}{88}%
+\contentsline {subsection}{\numberline {7.4.1}eval関数の引数にSinkが存在するサンプル}{88}%
+\contentsline {subsubsection}{importを用いて外部ファイルが呼び出されるサンプル}{89}%
+\contentsline {subsection}{\numberline {7.4.2}クラスを用いたサンプル}{89}%
+\contentsline {subsection}{\numberline {7.4.3}Promiseを用いたサンプル}{90}%
+\contentsline {subsection}{\numberline {7.4.4}Sinkがelement.insertAdjacentHTMLであるサンプル}{91}%
+\contentsline {subsection}{\numberline {7.4.5}SinkがElement.outerHTMLのサンプル}{91}%
+\contentsline {section}{\numberline {7.5}サニタイズサンプル}{92}%
+\contentsline {subsection}{\numberline {7.5.1}DOMPurify}{92}%
+\contentsline {section}{\numberline {7.6}テストサンプルから除外したサンプル}{93}%
+\contentsline {section}{\numberline {7.7}参照元のサンプルを改変したサンプル}{94}%
+\contentsline {section}{\numberline {7.8}xss-testの構成と導入}{96}%
+\contentsline {section}{\numberline {7.9}テストの設定}{98}%
+\contentsline {subsection}{\numberline {7.9.1}assertXSS関数}{98}%
+\contentsline {subsection}{\numberline {7.9.2}assertSnapshotXSS関数}{99}%
+\contentsline {subsection}{\numberline {7.9.3}setting変数}{99}%
+\contentsline {subsection}{\numberline {7.9.4}package.jsonへの追加}{99}%
+\contentsline {chapter}{\numberline {第8章}実験と考察}{101}%
+\contentsline {section}{\numberline {8.1}検知精度の実験と考察}{101}%
+\contentsline {subsection}{\numberline {8.1.1}正検知精度の実験}{101}%
+\contentsline {subsubsection}{Firing Rangeからのサンプル}{101}%
+\contentsline {subsubsection}{オリジナルのサンプル}{105}%
+\contentsline {subsection}{\numberline {8.1.2}誤検知精度の実験}{106}%
+\contentsline {subsection}{\numberline {8.1.3}検知精度の考察}{106}%
+\contentsline {subsubsection}{検査対象外の箇所に脆弱性が存在するサンプル}{107}%
+\contentsline {subsubsection}{静的解析では検知が難しいサンプル}{107}%
+\contentsline {subsubsection}{外部ファイルを参照するサンプル}{108}%
+\contentsline {subsubsection}{文法や値の追跡に対応していないサンプル}{108}%
+\contentsline {section}{\numberline {8.2}パフォーマンスの実験}{109}%
+\contentsline {subsection}{\numberline {8.2.1}実行時間の結果と考察}{110}%
+\contentsline {chapter}{\numberline {第9章}おわりに}{111}%

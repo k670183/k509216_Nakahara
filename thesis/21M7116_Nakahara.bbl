@@ -1,0 +1,252 @@
+\begin{thebibliography}{10}
+
+\bibitem{JVN}
+{脆弱性対策情報データベースJVN iPediaの登録状況
+  [2022年第4四半期（10月～12月）]：IPA 独立行政法人 情報処理推進機構}.
+\newblock
+  \url{https://www.ipa.go.jp/security/vuln/report/JVNiPedia2022q4.html}.
+\newblock (Accessed on 2023/01/18).
+
+\bibitem{CWE}
+{CWE-79}.
+\newblock \url{https://jvndb.jvn.jp/ja/cwe/CWE-79.html}.
+\newblock (Accessed on 2022/12/23).
+
+\bibitem{WAF}
+{Web Application Firewall(WAF)読本 改訂第2版第3刷}.
+\newblock \url{https://www.ipa.go.jp/files/000017312.pdf}.
+\newblock (Accessed on 2022/12/23).
+
+\bibitem{CSP}
+Sid Stamm, Brandon Sterne, and Gervase Markham.
+\newblock {Reining in the Web with Content Security Policy}.
+\newblock In {\em Proceedings of the 19th International Conference on World
+  Wide Web}, WWW '10, p. 921^^e2^^80^^93930, New York, NY, USA, 2010.
+  Association for Computing Machinery.
+
+\bibitem{CSP3}
+{Content Security Policy Level 3}.
+\newblock \url{https://www.w3.org/TR/CSP/}.
+\newblock (Accessed on 2022/12/23).
+
+\bibitem{EDGE}
+{Announcing Windows 10 Insider Preview Build 17723 and Build 18204 | Windows
+  Insider Blog}.
+\newblock
+  \url{https://blogs.windows.com/windows-insider/2018/07/25/announcing-windows-10-insider-preview-build-17723-and-build-18204/}.
+\newblock (Accessed on 2022/12/23).
+
+\bibitem{CHR}
+{Intent to Deprecate and Remove: XSSAuditor}.
+\newblock
+  \url{https://groups.google.com/a/chromium.org/g/blink-dev/c/TuYw-EZhO9g/m/blGViehIAwAJ}.
+\newblock (Accessed on 2022/12/23).
+
+\bibitem{WANG2018100}
+Ran Wang, Guangquan Xu, Xianjiao Zeng, Xiaohong Li, and Zhiyong Feng.
+\newblock {TT-XSS: A novel taint tracking based dynamic detection framework for
+  DOM Cross-Site Scripting}.
+\newblock {\em Journal of Parallel and Distributed Computing}, Vol. 118, pp.
+  100--106, 2018.
+
+\bibitem{domi}
+{wisec/DOMinator}.
+\newblock \url{https://github.com/wisec/DOMinator}.
+\newblock (Accessed on 2022/12/23).
+
+\bibitem{SpiderMonkey}
+{Home | SpiderMonkey JavaScript/WebAssembly Engine}.
+\newblock \url{https://spidermonkey.dev/}.
+\newblock (Accessed on 2022/12/23).
+
+\bibitem{PhantomJS}
+{ariya/phantomjs: Scriptable Headless Browser}.
+\newblock \url{https://github.com/ariya/phantomjs}.
+\newblock (Accessed on 2022/12/23).
+
+\bibitem{jscore}
+{JavaScriptCore ^^e2^^80^^93 WebKit}.
+\newblock \url{https://trac.webkit.org/wiki/JavaScriptCore}.
+\newblock (Accessed on 2022/12/23).
+
+\bibitem{WebKit}
+{WebKit}.
+\newblock \url{https://webkit.org/}.
+\newblock (Accessed on 2022/12/23).
+
+\bibitem{firingrange}
+{Firing Range}.
+\newblock \url{http://public-firing-range.appspot.com/}.
+\newblock (Accessed on 2022/12/23).
+
+\bibitem{tpjs}
+{neraliu/tainted-phantomjs: Tainted PhantomJS}.
+\newblock \url{https://github.com/neraliu/tainted-phantomjs}.
+\newblock (Accessed on 2022/12/23).
+
+\bibitem{TPJ2}
+{Archiving the project: suspending the development ^^c2^^b7 Issue \#15344
+  ^^c2^^b7 ariya/phantomjs}.
+\newblock \url{https://github.com/ariya/phantomjs/issues/15344}.
+\newblock (Accessed on 2022/12/23).
+
+\bibitem{Untrusted_Types}
+{filedescriptor/untrusted-types}.
+\newblock \url{https://github.com/filedescriptor/untrusted-types}.
+\newblock (Accessed on 2022/12/23).
+
+\bibitem{TT}
+井手脩太.
+\newblock {Trusted typesを用いたデータフローの解析によるDOM-Based
+  XSS脆弱性検知手法の提案}.
+\newblock 令和3年度関西大学卒業論文.
+
+\bibitem{TrustedT89:online}
+{Trusted Types}.
+\newblock \url{https://www.w3.org/TR/2022/WD-trusted-types-20220927/}.
+\newblock (Accessed on 2023/01/01).
+
+\bibitem{W3C}
+{World Wide Web Consortium (W3C)}.
+\newblock \url{https://www.w3.org/}.
+\newblock (Accessed on 2023-01-18).
+
+\bibitem{epnu}
+{mozilla/eslint-plugin-no-unsanitized: Custom ESLint rule to disallows unsafe
+  innerHTML, outerHTML, insertAdjacentHTML and alike}.
+\newblock \url{https://github.com/mozilla/eslint-plugin-no-unsanitized}.
+\newblock (Accessed on 2022/12/23).
+
+\bibitem{eslint}
+{eslint/eslint: Find and fix problems in your JavaScript code.}
+\newblock \url{https://github.com/eslint/eslint}.
+\newblock (Accessed on 2022/12/23).
+
+\bibitem{テンプレートリテ57:online}
+{テンプレートリテラル (テンプレート文字列) - JavaScript | MDN}.
+\newblock
+  \url{https://developer.mozilla.org/ja/docs/Web/JavaScript/Reference/Template_literals#%E3%82%BF%E3%82%B0%E4%BB%98%E3%81%8D%E3%83%86%E3%83%B3%E3%83%97%E3%83%AC%E3%83%BC%E3%83%88}.
+\newblock (Accessed on 2023/01/01).
+
+\bibitem{weko}
+日浦秀侑, 金岡晃.
+\newblock {DOM Based
+  XSSを防ぐための開発支援フレームワークの提案ESLintを用いた実装}.
+\newblock 研究報告セキュリティ心理学とトラスト（SPT）, Vol. 2022-SPT-46,
+  No.~22, pp. 1--8, 02 2022.
+
+\bibitem{ast}
+神薗雅紀, 西田雅太, 小島恵美, 星澤裕二.
+\newblock {抽象構文解析木による不正なJavaScriptの特徴点抽出手法の提案}.
+\newblock 情報処理学会論文誌, Vol.~54, No.~1, pp. 349--356, 01 2013.
+
+\bibitem{rk}
+{Parsing Javascript Parser | Tenderlove Making}.
+\newblock
+  \url{http://tenderlovemaking.com/2007/12/24/parsing-javascript-parser.html}.
+\newblock (Accessed on 2022/12/23).
+
+\bibitem{Nodejs56:online}
+{Node.js}.
+\newblock \url{https://nodejs.org/}.
+\newblock (Accessed on 2023/01/18).
+
+\bibitem{npm}
+{npm}.
+\newblock \url{https://www.npmjs.com/}.
+\newblock (Accessed on 2023/01/18).
+
+\bibitem{npxnpmDo60:online}
+{npx | npm Docs}.
+\newblock \url{https://docs.npmjs.com/cli/v7/commands/npx}.
+\newblock (Accessed on 2023/01/18).
+
+\bibitem{servenpm6:online}
+{serve - npm}.
+\newblock \url{https://www.npmjs.com/package/serve}.
+\newblock (Accessed on 2023-01-18).
+
+\bibitem{eslintes42:online}
+eslint/espree: An esprima-compatible javascript parser.
+\newblock \url{https://github.com/eslint/espree}.
+\newblock (Accessed on 2023/01/13).
+
+\bibitem{RulesESL64:online}
+Rules - eslint - pluggable javascript linter.
+\newblock \url{https://eslint.org/docs/latest/rules/}.
+\newblock (Accessed on 2023/01/13).
+
+\bibitem{VSCODE}
+{Visual Studio Code - Code Editing. Redefined}.
+\newblock \url{https://code.visualstudio.com/}.
+\newblock (Accessed on 2022/12/23).
+
+\bibitem{VSCODEES}
+{microsoft/vscode-eslint: VSCode extension to integrate eslint into VSCode}.
+\newblock \url{https://github.com/Microsoft/vscode-eslint}.
+\newblock (Accessed on 2022/12/23).
+
+\bibitem{ERPD}
+{not-an-aardvark/eslint-plugin-rulesdir: An ESLint plugin to load
+  project-specific ESLint rules}.
+\newblock \url{https://github.com/not-an-aardvark/eslint-plugin-rulesdir}.
+\newblock (Accessed on 2022/12/23).
+
+\bibitem{EPLH}
+{BenoitZugmeyer/eslint-plugin-html: An ESLint plugin to extract and lint
+  scripts from HTML files.}
+\newblock \url{https://github.com/BenoitZugmeyer/eslint-plugin-html}.
+\newblock (Accessed on 2022/12/23).
+
+\bibitem{find-variable}
+{Scope analysis utilities | eslint-utils}.
+\newblock
+  \url{https://eslint-utils.mysticatea.dev/api/scope-utils.html#findvariable}.
+\newblock (Accessed on 2022/12/23).
+
+\bibitem{xss-test}
+{yusuke-hata-code/xss-test}.
+\newblock \url{https://github.com/yusuke-hata-code/xss-test}.
+\newblock (Accessed on 2023/01/09).
+
+\bibitem{PromiseJ14:online}
+{Promise - JavaScript | MDN}.
+\newblock
+  \url{https://developer.mozilla.org/ja/docs/Web/JavaScript/Reference/Global_Objects/Promise}.
+\newblock (Accessed on 2023-01-18).
+
+\bibitem{elementi5:online}
+{element.insertAdjacentHTML - Web API | MDN}.
+\newblock
+  \url{https://developer.mozilla.org/ja/docs/Web/API/Element/insertAdjacentHTML}.
+\newblock (Accessed on 2023-01-18).
+
+\bibitem{Elemento65:online}
+{Element.outerHTML - Web API | MDN}.
+\newblock
+  \url{https://developer.mozilla.org/ja/docs/Web/API/Element/outerHTML}.
+\newblock (Accessed on 2023-01-18).
+
+\bibitem{cure53DO57}
+{cure53/DOMPurify: DOMPurify - a DOM-only, super-fast, uber-tolerant XSS
+  sanitizer for HTML, MathML and SVG. DOMPurify works with a secure default,
+  but offers a lot of configurability and hooks. Demo:}.
+\newblock \url{https://github.com/cure53/DOMPurify}.
+\newblock (Accessed on 2023/01/10).
+
+\bibitem{VitestAb24:online}
+{Vitest | A blazing fast unit test framework powered by Vite}.
+\newblock \url{https://vitest.dev/}.
+\newblock (Accessed on 2023-01-18).
+
+\bibitem{VitestUI90:online}
+{Vitest UI | Guide | Vitest}.
+\newblock \url{https://vitest.dev/guide/ui.html}.
+\newblock (Accessed on 2023-01-18).
+
+\bibitem{servehan28:online}
+{serve-handler - npm}.
+\newblock \url{https://www.npmjs.com/package/serve-handler}.
+\newblock (Accessed on 2023-01-18).
+
+\end{thebibliography}

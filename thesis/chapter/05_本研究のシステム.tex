@@ -1,0 +1,527 @@
+\chapter{本研究のシステム}
+
+\section{システムの概要}
+本研究では，抽象構文木を用いた静的解析によりSourceとSink間のデータフローを検知するシステムを提案する．本システムは，ESTreeに準拠した抽象構文木表現を使用する構文チェックツールであるESLintのカスタムルールとして実装されている．JavaScriptソースコードが読み込まれると，ESLint内のパーサによって抽象構文木へ変換される．その後カスタムルールにおいて抽象構文木を解析し，DOM-Based XSS脆弱性が検知されるとESLint経由で開発者へと通知される（図\ref{fig:abst}）．
+
+\begin{figure}[tbp]
+  \begin{center}
+    \includegraphics[scale=1.1]{05/abst.pdf}\\
+    \caption{本システムのながれ}
+    \label{fig:abst}
+  \end{center}
+\end{figure}
+
+本システムの特徴を3つ挙げる．1つ目はブラウザやJavaScriptエンジンに依存しないことである．抽象構文木を用いた静的解析を行っており，特定のJavaScript実行環境に依存しないため，最新のAPIや特定ブラウザの独自APIへの対応が容易に可能である．
+
+2つ目は，ソースコードの網羅性が高いことである．静的解析を行い，ソースコード全体を探索するためイベント処理や条件分岐による検知漏れが起こらない．また，非同期処理についても動的解析では非同期処理の終了を待つ必要があるが，検知システムに定められたタイムアウトによってその実行は左右される．静的解析ではそのような問題は起こらない．
+
+3つ目は，CUIに加え，ソースコードエディタ上でも動作することである．開発者がソースコードの作成中にリアルタイムに危険な箇所について警告することで，開発中に気づきを与えることができる．
+
+\section{システムの実行環境}
+本システムはTypeScriptによって実装されており，ソースコードは事前にJavaScriptへコンパイルしESLintのカスタムルールとして読み込まれる．本システムの動作確認済環境について表\ref{ENV}に示す．
+
+\begin{table}[tbp]
+  \centering
+  \caption{本システムの動作確認済み環境}
+  \label{ENV}
+  \begin{tabular}{l|l}
+    \hline
+    \multicolumn{1}{c|}{ソフトウェア} & \multicolumn{1}{c}{バージョン} \\ \hline \hline
+    Ubuntu                            & 20.04.5 LTS x86\_64            \\
+    Node.js                           & 18.12.1 x86\_64                       \\
+    ESLint                            & 8.25.0                         \\
+    eslint-plugin-rulesdir            & 0.2.1                          \\
+    eslint-plugin-html                & 7.1.0                          \\
+    \hline
+  \end{tabular}
+\end{table}
+
+eslint-plugin-rulesdir\cite{ERPD}は，ESLintのカスタムルール読み込みを簡略化するためのESLintプラグインである．eslint-plugin-html\cite{EPLH}はESLintでHTMLファイルに対応するプラグインである．元々ESLintはJavaScriptファイルのみに対応しているが，このプラグインを利用することでHTMLファイル中のscript要素内のJavaScriptに対しても利用することが可能となる．
+
+\subsection{ESLintの設定ファイル}
+本システムの動作に必要なESLintの設定ファイル（.eslintrc.js）の例をソースコード\ref{eslintrc-exp}に示す．
+
+まず，2行目においてカスタムルールを格納しているディレクトリの指定を行っている．この設定ファイルではrulesというディレクトリを指定しており，rulesディレクトリに本システムのカスタムルールファイルであるno-xss.jsが配置されていることを想定している．
+
+5行目から7行目では，ESLintにおけるパーサの設定を行っている．ここでは，ブラウザで動作するJavaScriptのグローバル変数（windowなど）を扱うbrowserオプションと，最新のJavaScript仕様であるECMAScript 2022の文法に対応するオプションを有効にしている．
+
+13行目では，使用するプラグインを示している．前述のeslint-plugin-rulesdirプラグインとeslint-plugin-htmlプラグインを用いている．
+
+そして，15行目においてno-xssルールを有効化し，そのルールに違反した場合にエラーを出力するよう設定している．これによって，no-xssカスタムルールにおいて検出された脆弱なSinkとSourceの呼び出しに対してESLintを経由して警告が行われる．
+
+\begin{src}{caption=.eslintrc.jsの例,label=eslintrc-exp}
+const rulesDirPlugin = require('eslint-plugin-rulesdir');
+rulesDirPlugin.RULES_DIR = './rules';
+
+module.exports = {
+  env: {
+    browser: true,
+    es2022: true,
+  },
+  plugins: ['eslint-plugin-rulesdir', 'eslint-plugin-html'],
+  rules: {
+    'rulesdir/no-xss': 'error',
+  },
+};
+\end{src}
+
+
+\subsection{CLIによる実行}
+eslintコマンドを利用して，本システムをコマンドライン上で実行することができる．実行例をコマンド\ref{EXSAMP}に示す．eslintコマンドを実行するディレクトリや親ディレクトリにある設定ファイル（.eslintrc.js）が自動的に読み込まれる．
+
+実行例の4行目によると，index.jsの1行15列目が本システムのカスタムルール（no-xss）に違反しており，Sourceの箇所として報告されている．\#から始まる16進数はフローに対するユニークなIDを表している．
+
+5行目では，index.jsの2行目1列目がSinkであると報告されている．4行目と同様に\#8dfというフローIDであるため，このSinkは4行目で報告されているSourceとの間にデータフローがあることが分かる．
+
+また，formatオプションを使用することでJSON形式のようなプログラムから扱いやすい形式の出力も可能である（コマンド\ref{ESJSON}）．
+
+\begin{cmd}{caption=CLIにおける本システムの実行例,label=EXSAMP}
+$ !\underline{eslint index.js \return}!
+
+/home/user/sample-project/index.js
+  1:15  error  #8df Source  rulesdir/no-xss
+  2:1   error  #8df Sink    rulesdir/no-xss
+
+!$\times$! 2 problems (2 errors, 0 warnings)
+\end{cmd}
+
+\begin{cmd}{caption=JSON形式での出力例,label=ESJSON}
+$ !\underline{eslint --format json index.js \return}!
+[{"filePath":"/home/user/sample-project/index.js","messages":[{"ruleId":"rulesdir/no-xss","severity":2,"message":"#8df Source","line":1,"column":15,"nodeType":"MemberExpression","endLine":1,"endColumn":28},{"ruleId":"rulesdir/no-xss","severity":2,"message":"#8df Sink","line":2,"column":1,"nodeType":"CallExpression","endLine":2,"endColumn":56,"suggestions":[{"desc":"Insert sanitize function","fix":{"range":[86,93],"text":"DOMPurify.sanitize(payload)"}}]}],"suppressedMessages":[],"errorCount":2,"fatalErrorCount":0,"warningCount":0,"fixableErrorCount":0,"fixableWarningCount":0,"source":"var payload = location.hash.substr(1);\ndocument.querySelector('a').insertAdjacentHTML(payload);\n","usedDeprecatedRules":[]}]
+\end{cmd}
+
+\subsection{ソースコードエディタ（VSCode）における実行}
+本システムは，ESLintに対応したソースコードエディタにおいてリアルタイムにソースコードを検査することが可能である．Microsoftが開発しているソースコードエディタであるVisual Studio Code\cite{VSCODE}では，VS Code ESLint extension\cite{VSCODEES}という拡張機能を介してESLint及び本システムで提供するカスタムルールを利用できる．ソースコードが変更されるたびにESLintが実行され，ルールに違反した箇所には赤い波線が表示されひと目で分かるようになっている（図\ref{fig:RED}）．
+
+\begin{figure}[tbp]
+  \begin{center}
+    \includegraphics[width=\linewidth]{05/vscode.png}\\
+    \caption{Visual Studio Codeにおける本システムの動作例}
+    \label{fig:RED}
+  \end{center}
+\end{figure}
+
+\subsubsection{修正案の提示と適用}
+本システムは，脆弱な箇所の検知に加えその修正案の提示も行う．Visual Studio Codeにおける修正案の提示とその適用方法の流れを示す．
+
+まず，検知されたSinkの箇所にカーソルを合わせると図\ref{fig:suggestion0}左上のように，黄色い電球マークが表示される．
+
+
+\begin{figure}[H]
+  \begin{center}
+    \includegraphics[scale=0.6]{05/suggestion0.png}\\
+    \caption{検知されたSinkに電球マークが表示されている様子}
+    \label{fig:suggestion0}
+  \end{center}
+\end{figure}
+
+次に，この電球マークをクリックすると図\ref{fig:suggestion1}のようにQuick Fixとして修正候補が表示される．ここでは，1番目のInsert sanitize function（サニタイズ関数の挿入）を選択する．これは，本システムのカスタムルール（no-xss）が提案している修正案である．
+
+
+\begin{figure}[H]
+  \begin{center}
+    \includegraphics[scale=0.6]{05/suggestion1.png}\\
+    \caption{修正案が提示されている様子}
+    \label{fig:suggestion1}
+  \end{center}
+\end{figure}
+
+Insert sanitize functionを選択すると，図\ref{fig:suggestion2}のようにSinkに与えられる値全体に対して，DOMPurify.sanitize関数というサニタイズ関数が適用される．無害化されているため，本システムにおいては脆弱なフローとして検知されなくなる．
+
+\begin{figure}[H]
+  \begin{center}
+    \includegraphics[scale=0.6]{05/suggestion2.png}\\
+    \caption{修正案が適用された様子}
+    \label{fig:suggestion2}
+  \end{center}
+\end{figure}
+
+\section{ESLintカスタムルールによるDOM-Based XSS脆弱性の検知}
+カスタムルールのメインプログラムのフローチャートを図\ref{fig:main}に示す．まずSinkとSource，サニタイズ関数の定義を行い，その後Sourceの探索を行う．Sourceの探索では，変数であるVariableとイベント処理であるEventとに分けて行う．具体的には，Variableはlocation，document，window，localStorage，sessionStorageといった変数のSource，EventはaddEventListener関数によるイベントハンドラがSourceとなるものを探索している．
+
+
+\begin{figure}[tbp]
+  \begin{center}
+    \includegraphics[scale=1.1]{05/main.pdf}\\
+    \caption{メインプログラムのフローチャート}
+    \label{fig:main}
+  \end{center}
+\end{figure}
+
+\subsection{Sink，Source，サニタイズ関数の定義}
+SinkとSourceの定義では，第\ref{chap:xss}章の表\ref{source_list}及び表\ref{sink_list}で示したAPIを正規表現などを用いて表現している．
+
+Sinkの定義は，ソースコード\ref{sinkDef}のようになっており，抽象構文木におけるノードの種類ごとに配列に格納している．関数実行を表すCallExpressionノードでは，関数名がマッチするような正規表現を定義している．
+
+代入を表すAssignExpressionノードのSink定義では，leftノードとなる変数ノードの最後のプロパティ名を定義している．これは，AssignExpressionノードとなるようなSourceはHTMLElementオブジェクトの特定プロパティへの代入が行われるものであるが，変数がHTMLElementオブジェクトであるかどうかの判断は抽象構文木から得られる情報ではできないため，一律で変数の最後のプロパティ名を確認している．例えばdocument.querySelector('a').innerHTMLへの代入があった場合は，一番最後のプロパティがinnerHTMLであるためSinkであると判断する．この手法では，HTMLElementオブジェクトのプロパティであるかの確認は行っていないため，関係のないオブジェクトのinnerHTMLプロパティなどもSinkであると判断してしまうといった課題がある．
+
+インスタンス化を行うnewExpressionノードでは，Sinkとなるコンストラクタ名を指定している．今回の場合，new Functionという関数オブジェクトを生成する命令がSinkとして定義されている．
+
+\begin{src}{caption=Sinkの定義,label=sinkDef}
+export const SINK = {
+  callExpression: [
+    '^(window\\.|globalThis\\.)?(document\\.)?location\\.assign$',
+    '^(window\\.|globalThis\\.)?(document\\.)?location\\.replace$',
+    '^(window\\.|globalThis\\.)?document\\.write$',
+    '^(window\\.|globalThis\\.)?document\\.writeln$',
+    '^(window\\.|globalThis\\.)?eval$',
+    '^(window\\.|globalThis\\.)?setTimeout$',
+    '^(window\\.|globalThis\\.)?.+\\.open$', //XMLHttpRequestObject
+    '^(window\\.|globalThis\\.)?open$',
+    '^(window\\.|globalThis\\.)?fetch$',
+    '^(window\\.|globalThis\\.)?.+\\.createContextualFragment$',
+    '^(window\\.|globalThis\\.)?.+\\.addEventListener$',
+    '^(window\\.|globalThis\\.)?.+\\.setAttribute$',
+    '^(window\\.|globalThis\\.)?.+\\.setAttributeNS$',
+    '\\.insertAdjacentHTML$',
+  ],
+  assignmentExpression: [
+    'innerHTML',
+    'outerHTML',
+    'action',
+    'location',
+    'src',
+    'href',
+    'data',
+    'formAction',
+    'value',
+  ],
+  newExpression: ['Function'],
+};
+\end{src}
+
+Sourceの定義は，ソースコード\ref{sourceDef}のようになっており，まず変数であるVariableの定義としては，2行目から8行目にvariablesとして5種類の変数を定義している．さらに，9行目から18行目においてそれぞれのVariableから始まるSourceのプロパティをチェックするための正規表現を定義している．また，Variable間で共通するルールを22行目から28行目のように結合している．
+
+EventとなるSourceでは，19行目のようにイベントハンドラの登録を行う関数であるaddEventListener関数の第1引数に設定されるイベントの種類を定義する．
+
+\begin{src}{caption=Sourceの定義,label=sourceDef}
+export const SOURCE = {
+  variables: [
+    'location',
+    'document',
+    'window',
+    'localStorage',
+    'sessionStorage',
+  ],
+  location: [
+    '^(window\\.|globalThis\\.)?(document\\.)?location(\\.hash|\\.search|\\.href|\\.host|\\.hostname|\\.port|\\.pathname|\\.protocol|\\.origin)?',
+  ],
+  document: [
+    '^(window\\.|globalThis\\.)?document\\.(documentURI|baseURI|URL|URLUnencoded|cookie|referrer)',
+    '^(window\\.|globalThis\\.)?document\\.getElementById',
+  ],
+  window: ['^(window\\.|globalThis\\.)name'],
+  localStorage: ['^(window\\.|globalThis\\.)?localStorage\\.'],
+  sessionStorage: ['^(window\\.|globalThis\\.)?sessionStorage\\.'],
+  event: ['keyup', 'change', 'click', 'message'],
+};
+
+SOURCE.document = [...SOURCE.location, ...SOURCE.document];
+SOURCE.window = [
+  ...SOURCE.document,
+  ...SOURCE.localStorage,
+  ...SOURCE.sessionStorage,
+  ...SOURCE.window,
+];
+\end{src}
+
+サニタイズ関数の定義はソースコード\ref{sanitizedDef}のようになっている．誤検知への対策として，2行目のようにfuncNamesにサニタイズ関数の関数名を定義しておくことで，その関数が含まれるフローは脆弱であると検知されない．ここでは，DOMPurifyのDOMPurify.sanitize関数を定義している．
+
+\begin{src}{caption=サニタイズ関数の定義,label=sanitizedDef}
+export const SANITZE = {
+  funcNames: ['DOMPurify.sanitize'],
+};
+\end{src}
+
+\subsection{Variableの探索}
+Variableの探索では，Sourceで定義された各VariableがfindRefs関数へと渡される．findRefs関数ではVariableに合致するノードが探索され，その後対応するSinkが存在するかの確認や変数の追跡を行うcheckSink関数が実行される．chackSink関数は，自分自身への再帰やfindRefs関数との相互再帰によって，変数や関数の追跡を行っている．図\ref{fig:graph}は本システムにおけるモジュールの依存関係を可視化したものである．緑色が末端モジュール，赤色が相互依存しているモジュールを表す．checkSinkモジュールとfindRefモジュールが相互依存していることが確認できる．
+
+\begin{figure}[tbp]
+  \begin{center}
+    \includegraphics[width=\linewidth]{05/graph.pdf}\\
+    \caption{本システムのモジュールの依存関係(一部)}
+    \label{fig:graph}
+  \end{center}
+\end{figure}
+
+本研究のシステムは再帰処理を用いるため，実行環境におけるコールスタックの最大値に影響を受ける．コマンド\ref{max-call}にNode.jsにおいて，コールスタックの最大値を超えてエラーとなっている例を示す．4行目において終了処理のない再帰関数を定義し，6行目で呼び出している．Node.js v18.12.1 x86\_64では，コールスタックの最大値は10000程度であり，本システムではそれを超えるような回数の変数や関数の追跡を行うことはできない．一般的には，一つのフローにおいて変数や関数が10000回以上参照されることは稀だと考えられる．また，Node.jsの--stack\_sizeオプションによって，コールスタックの最大値を変更することも可能である．Linux環境において確認したところ，--stack\_sizeオプションを利用するとコールスタックの最大値は94000程度となった．
+
+% node --stack_size=2000000
+% function diveDeep(n) {
+%  console.log(n)
+%  return diveDeep(n + 1);
+% }
+% diveDeep(1);
+\begin{cmd}{caption=Maximum call stack size exceededの例,label=max-call}
+$ !\underline{node \return}!
+Welcome to Node.js v18.12.1.
+Type ".help" for more information.
+> !\underline{const recursive = () => recursive(); \return}!
+undefined
+> !\underline{recursive() \return}!
+Uncaught RangeError: Maximum call stack size exceeded
+    at recursive (REPL1:1:25)
+    at recursive (REPL1:1:25)
+    at recursive (REPL1:1:25)
+    以下，同様のスタックトレースが続く
+\end{cmd}
+
+\subsection{Eventの探索}
+Eventの探索では，まず関数実行を示すCallExpressionノードのうち，イベントハンドラの登録を行っているaddEventListener関数を探し出す．次に，addEventListener関数において第一引数に指定されてるイベントの種類が定義に一致しているか確認し，一致している場合は，第二引数において登録されているイベントハンドラを調査する．イベントハンドラでは，イベントに関する情報が格納される第一引数に注目し，イベントハンドラ内で第一引数が参照されているノードを探索する．参照されているノードそれぞれの親ノードをcheckSink関数へ渡すことで，Sinkの探索を行う．
+
+例えば，ソースコード\ref{addEventListener}のような場合，まず2行目のaddEventListener関数が発見される．次に，第一引数である'click'は定義済みのイベント種に合致するため，第2引数に指定されているhandler関数の定義を確認する．handler関数は1行目において定義され，第一引数であるeventが利用されているノードを探索する．ここでは，console.log関数に利用されているevent変数がそれとなり，親ノードであるconsole.log(event)の部分を示すノードがcheckSink関数へと渡され，Sinkの確認が行われる．
+
+\begin{src}{caption=addEventListener関数の例,label=addEventListener}
+const handler = (event) => console.log(event);
+window.addEventListener('click', handler);
+\end{src}
+
+
+
+\subsection{Sourceや変数の探索（findRefs関数）}
+findRefs関数のフローチャートは図\ref{fig:findRefs}のようになる．引数として受け取る変数名またはノードがプログラム上のどこで参照されているかを探索し，参照ノードそれぞれに対してその親ノードをcheckSink関数に渡し実行する．
+
+\begin{figure}[tbp]
+  \begin{center}
+    \includegraphics[scale=1.1]{05/findRefs.pdf}\\
+    \caption{findRefs関数のフローチャート}
+    \label{fig:findRefs}
+  \end{center}
+\end{figure}
+
+親ノードを辿っていくことで，抽象構文木の探索を行っている．例えば，location.hash.substr(1)という関数実行を示すソースコードがあったとき，抽象構文木のイメージは図\ref{fig:substr}のようになる．findRefs関数によってlocationを探索すると，\ajMaru{1}のlocationを示すIdentifierノードが得られる．そして，その親ノードである\ajMaru{2}のlocation.hashを示すMemberExpressionノードをcheckSink関数へと渡す．checkSink関数では，詳細は後述するが，最終的に\ajMaru{2}の親ノードであるlocation.hash.substrを示すMemberExpressionノード（\ajMaru{3}）を再びcheckSink関数へと渡す．このように，親ノードを辿っていくことで，抽象構文木のより浅い階層（より広いソースコードの範囲）へと徐々に探索することができる．本システムでは，親ノードを辿る動作とfindRefs関数における参照ノードの探索を組み合わせることで，Sinkの探索を行っている．
+
+\begin{figure}[tbp]
+  \begin{center}
+    \includegraphics[scale=1.1]{05/substr.pdf}\\
+    \caption{location.hash.substr(1)の抽象構文木のイメージ}
+    \label{fig:substr}
+  \end{center}
+\end{figure}
+
+\subsubsection{参照ノードの探索}
+findRefs関数では，まず与えられた変数名ノード（IdentifierノードかMemberExpressionノード）か変数名から，それらが参照されているノードを探索する．内部的には，findVariableという関数を用いており，eslint-utilのfind-variable API\cite{find-variable}を参考に実装している．
+
+findVariable関数に変数名ノードが与えられた場合は，そのノードが存在するスコープにおいて探索を行い，変数名が与えられた場合はグローバルスコープにおいて探索を行う．なお，findRefs関数に変数名が与えられるのは，Variableの探索におけるそれぞれのVariable探索の初回のfindRefs関数実行時のみである．VariableであるSourceは全てグローバルオブジェクトであるため，グローバルスコープにおける探索を行うことでソースコード上における全ての参照を取得することができる．
+
+\subsubsection{参照ノード群から不要なノードを除外}
+次に，参照ノードの探索で得られた参照ノード群に対して，不要なノードを除外する．Sourceの定義（ソースコード\ref{sourceDef}）における正規表現を用いる．
+
+findRefs関数の実行が，現在のVariable探索において初回であった場合は，参照ノード群からプロパティが定義と一致しないものを除外している．これは，findVariable関数において，変数名で探索しているためそのプロパティまではチェックできていないからである．
+
+関数実行が初回ではない場合は，参照ノード群から既に探索済みノードを除外している．内部的に，findRefs関数において得られた参照ノード群は保存されており，既に探索が終了しているノードを再度探索しないようになっている．これにより，不要な探索を省くとともに無限ループに陥らないようにしている．
+
+\subsubsection{checkSink関数の呼び出し}
+参照ノードの探索時において参照ノードが得られなかった場合や，前述の不要なノードを除外する処理によって参照ノードが存在しなくなった場合はXSS脆弱性のフロー無しとして処理を終了する．参照ノードが存在する場合は，参照ノードごとにそれぞれの親ノードをcheckSink関数へ渡し実行する．
+
+\subsection{Sinkの確認や変数の追跡（checkSink関数）}
+checkSink関数のフローチャートは図\ref{fig:checkSink}のようになる．引数として受け取るノードに対してノードの種類に応じて分岐し，Sinkであるかの確認や，変数や関数を辿る処理を実行する．
+
+\begin{sidewaysfigure}[tbp]
+  \begin{center}
+    \includegraphics[scale=1]{05/checkSink.pdf}\\
+    \caption{checkSink関数のフローチャート}
+    \label{fig:checkSink}
+  \end{center}
+\end{sidewaysfigure}
+
+\subsubsection{BinaryExpressionノードとMemberExpressionノード}
+二項演算子による式を表すBinaryExpressionノードやオブジェクトへのプロパティアクセスを表すMemberExpressionノードの場合は，親ノードをcheckSink関数に渡す．
+
+\subsubsection{ReturnStatementノード}
+関数におけるreturn文を表すReturnStatementノードの場合は，まず，return文を含む関数定義ノードから関数名を示すIdentifierノードを取り出す．関数定義ノードは，FunctionDeclarationノードとFunctionExpressionノード，ArrowFunctionExpressionがあり，それぞれ関数名を示すノードの位置が少し異なる．
+
+関数名のIdentifierノードを取り出すと，そのノードをfindRefs関数へ渡し，関数の参照されているノードを探索する．
+
+\subsubsection{VariableDeclaratorノード}
+変数の宣言を表すVariableDeclaratorノードでは，変数名を示すIdentifierノードを取り出しfindRefs関数へ渡すことで，定義された変数が参照されているノードの探索を行う．
+
+\subsubsection{NewExpressionノード}
+New演算子によるインスタンス化を表すNewExpressionノードの場合は，Sinkである可能性があるためSinkの確認を行う．コンストラクタ名を示すIdentifierノードを取り出し，Sinkの定義と一致するか確認する．一致した場合は，XSS脆弱性のフロー有りとしてESLintに報告する．一致しなかった場合は，NewExpressionノードの親ノードをcheckSinkへと渡し探索を続ける．
+
+\subsubsection{AssignmentExpressionノード}
+代入式を表すAssignmentExpressionノードの場合は，Sinkである可能性があるためSinkの確認を行う．代入を行う変数名ノード（左ノード）を取り出し，Sinkの定義と一致するか確認する．変数名ノードはIdentifierノードがプロパティアクセスを含むMemberExpressionノードとなり，一度抽象構文木からソースコードへ変換した後に正規表現を用いてSinkの定義と比較している．一致した場合は，XSS脆弱性のフロー有りとしてESLintに報告する．一致しなかった場合は，変数名ノードをfindRefs関数へ渡し変数の探索を行う．
+
+\subsubsection{CallExpressionノード}
+関数の実行を表すCallExpressionノードでは誤検知への対策として，まずサニタイズ関数であるかのチェックを行う．関数名を示すIdentifierノードやMemberExpressionノードがあらかじめ定義されたサニタイズ関数と一致するか確認し，一致した場合はXSS脆弱性のフロー無しとして処理を終了する．
+
+サニタイズ関数の定義と一致しなかった場合は，Sinkである可能性があるためSinkの確認を行う．関数名を示すノードとSinkの定義を比較し，一致した場合はXSS脆弱性のフロー有りとしてESLintに報告する．
+
+Sinkの定義と一致しなかった場合は，Promiseに関連するノードであるかチェックを行う．ノードがPromiseを解決する関数を示していた場合は，定義元のPromiseオブジェクトを探し出し，そのPromiseオブジェクトが格納されている変数名を示すノードをfindRefsへ渡しPromiseの追跡を行う．
+
+Promiseに関連するノードでなかった場合は，実行されている関数の定義においてSource由来のパラメータが存在するかの確認を行う．これは，関数を辿るためでありパラメータが存在する場合は関数定義ノードにおけるSource由来のパラメータノードをfindRefs関数へ渡し，関数定義内でSoure由来のパラメータが参照されている箇所を探索する．
+
+例えばソースコード\ref{func-follow}のような脆弱なフローが存在する例の場合，まずVariableの探索として5行目のlocationが発見され，その後親ノードを辿り5行目全体のf関数が実行されているCallExpressionノードへ到達する．f関数の実行では，第2引数にSource由来の値が含まれている．1行目からのf関数の定義を確認すると，第2引数はp2というパラメータとして利用され，2行目においてSinkであるevalで利用され脆弱なフローが存在する．このように関数の定義を辿るために，Source由来の値が格納されるパラメータが存在するかどうかの確認を行い，存在する場合はそのパラメータの参照ノードを探索している．
+
+\begin{src}{caption=関数を追跡する必要のある例,label=func-follow}
+const f = (p1, p2) => {
+  eval(p2);
+};
+
+f('foo', location.hash.slice(1));
+\end{src}
+
+関数を追跡する必要がない場合は，親ノードをcheckSink関数へ渡し探索を続ける．
+
+\subsubsection{その他のノード}
+その他のノードの場合は，XSS脆弱性のフロー無しとして処理を終了する．
+
+\subsubsection{修正案の提示}
+XSS脆弱性のフローが検知された場合，ESLintを通じてSinkとSourceの箇所を警告するとともに，修正案の提示を行う．内部的に，ESLintへのSinkとSourceの報告の際に，Sinkの検知箇所に対して修正案の情報も通知している．具体的には，SinkがCallExpressionノードの場合はその関数実行の引数全体を，SinkがAssignmentExpressionノードの場合は代入される値である右ノード全体をサニタイズ関数（DOMPurify.sanitize）で囲う．
+
+\section{システムの動作例}
+\subsection{VariableのSource}
+Variableの探索が対象とするSourceを含むサンプルとしてdocument.writeがSink，location.hashがSourceであるソースコード\ref{src:example-variable}におけるシステムの検知動作について説明する．最終的な検知結果は，図\ref{fig:example-variable-vscode}のように1行目のlocation.hashがSourceとして，2行目のdocument.write(payload)がSinkとして検知される．
+
+\begin{figure}[H]
+\begin{src}{caption=document.write-location.hashサンプル,label=src:example-variable}
+var payload = location.hash.substr(1);
+document.write(payload);
+\end{src}
+\end{figure}
+
+\begin{figure}[tbp]
+  \begin{center}
+    \includegraphics[scale=0.6]{05/example-variable.png}\\
+    \caption{document.write-location.hashサンプルの検知結果}
+    \label{fig:example-variable-vscode}
+  \end{center}
+\end{figure}
+
+このサンプルの検知動作ログ全体を可視化したものを図\ref{fig:example-variable}に示す．statusは，探索中のSinkや実行された関数名が記載されている．infoは探索中のソースコードを示す．locはソースコードの位置情報を示し，typeは抽象構文木におけるノードの種類を表している．まず，Variableとしてlocation，document，window，localStorage，sessionStorageの順番でSourceが探索され，最後にeventのSourceが探索される．
+
+\begin{figure}[tbp]
+  \begin{center}
+    \includegraphics[width=\linewidth]{05/example-variable_all.pdf}\\
+    \caption{document.write-location.hashサンプルの探索ログ全体}
+    \label{fig:example-variable}
+  \end{center}
+\end{figure}
+
+
+
+\subsubsection{locationの探索}
+locationのSourceの探索ログ（図\ref{fig:example-variable}の左列）を抜粋したものを図\ref{fig:example-variable-window}に示す．まず\ajMaru{1}のfindRefs関数によってグローバルスコープからlocation変数が探索され，結果としてソースコード\ref{src:example-variable}の1行目14列目からのlocationを示すIdentifierノードが得られる．そして，親ノードであるlocation.hashを示すMemberExpressionノードをcheckSink関数へ渡す．
+
+\ajMaru{2}のcheckSink関数では，渡されたノードの種類ごとに次の処理を決定する．今回はlocation.hashを示すMemberExpressionノードであるため，親ノードであるlocation.hash.substrを示すノードを再びcheckSink関数へと渡す．
+
+\ajMaru{3}のcheckSink関数で，location.hash.substrを示すMemberExpressionノードを受け取ると，親ノードであるlocation.hash.substr(1)を示すCallExpressionノードをcheckSink関数へ渡す．
+
+\ajMaru{4}のcheckSink関数で，location.hash.substr(1)を示すCallExpressionノードを受け取ると，CallExpressionノードであるためサニタイズ関数やSink，Promiseであるかのチェックが行われ，どちらでもないので，次に関数の追跡を試みる．追跡する関数が存在しないため，親ノードであるpayload = location.hash.substr(1)を示すVariableDeclaratorをcheckSink関数へ渡す．
+
+\ajMaru{5}のcheckSink関数で，payload = location.hash.substr(1)を示すVariableDeclaratorを受け取ると，変数定義を示すノードであるため変数の追跡を行う．変数名であるpayloadを示すIdentifierノードを取り出し，findRef関数へ渡す．
+
+\ajMaru{6}のfindRef関数で，payloadを示すIdentifierノードを受け取るとpayload変数が参照されている箇所を与えられたノードが存在するスコープ内で探索する．結果として2行目15列目からのpayload変数が発見される．その後，親ノードのdocument.write(payload)を示すCallExpressionノードをcheckSink関数へ渡す．
+
+\ajMaru{7}のcheckSink関数では，document.write(payload)を示すCallExpressionノードを受け取ると，まずサニタイズ関数であるかの確認を行う．サニタイズ関数ではないので，次にSinkであるかの確認を行う．関数名であるdocument.writeはSinkの定義と一致するため，脆弱であると判断しESLintへSinkとSourceの箇所を報告を行う（\ajMaru{8}）．
+
+\begin{figure}[tbp]
+  \begin{center}
+    \includegraphics[height=\textheight]{05/example-variable_location.pdf}\\
+    \caption{locationの探索ログ}
+    \label{fig:example-variable-window}
+  \end{center}
+\end{figure}
+
+\subsubsection{location，document，localStorage，sessionStorageの探索}
+location，document，localStorage，sessionStorageであるSourceの探索ログを図\ref{fig:example-variable-location-document}に示す．それぞれのSourceがfindRefs関数によってソースコード上から探索されるが，いずれのSourceも発見されないためno refs（参照されているノードなし）として終了している．
+
+\begin{figure}[tbp]
+  \begin{center}
+    \includegraphics[scale=2]{05/example-variable_document-sessionStorage.pdf}\\
+    \caption{location，document，localStorage，sessionStorageの探索ログ}
+    \label{fig:example-variable-location-document}
+  \end{center}
+\end{figure}
+
+\subsubsection{Eventの探索}
+EventであるSourceの探索ログを図\ref{fig:example-variable-event}に示す．まず，関数実行を示すCallExpressionノードを探索し，それぞれがイベントの登録処理であるかの確認を行う．ここでは，location.hash.substr(1)とdocument.write(payload)がCallExpressionノードであるためチェックされるが，いずれもイベントの登録処理ではないため探索を終了する．
+
+\begin{figure}[tbp]
+  \begin{center}
+    \includegraphics[scale=2]{05/example-variable_event.pdf}\\
+    \caption{Eventの探索ログ}
+    \label{fig:example-variable-event}
+  \end{center}
+\end{figure}
+
+\subsection{EventのSource}
+EventであるSourceの探索における例として，SourceでkeyupEventでSinkがevalであるソースコード\ref{src:example-event}の場合を考える．最終的な検知結果は，図\ref{fig:example-event-vscode}のように2行目のeval(payload)がSink，13行目のkeyupEventの登録処理がSourceとなる．
+
+\begin{figure}[tbp]
+  \begin{center}
+    \includegraphics[scale=0.6]{05/example-event.png}\\
+    \caption{eval-keyupEventサンプルの検知結果}
+    \label{fig:example-event-vscode}
+  \end{center}
+\end{figure}
+
+Eventの探索ログの一部を図\ref{fig:example-event_event}に示す．Eventの探索では，まず関数実行を示すCallExpressionノードごとにEventの登録処理であるかの確認を行うが，ここではSourceとなる13行目のinput.addEventListener('keyup', xssIt)を示すCallExpressionノードから始まるログのみを取り出している．また，全体の探索ログ及び個別のEvent以外のSourceの探索ログは，Sourceが検知されないため省略する．
+
+\begin{figure}[tbp]
+  \begin{center}
+    \includegraphics[height=\textheight]{05/example-event_event.pdf}\\
+    \caption{Eventの探索ログ（一部）}
+    \label{fig:example-event_event}
+  \end{center}
+\end{figure}
+
+Eventの処理では，まずESLintの機能を用いてCallExpressionノードを探しだす．ここでは\ajMaru{1}のように，input.addEventListener('keyup', xssIt)を示すCallExpressionノードが発見されている．このノードをgetEventParamRefs関数へと渡す．
+
+\ajMaru{2}のgetEventParamRefs関数では，登録されたイベントハンドラから，発火したイベントの情報を受け取る第1パラメータが参照されているノードを探索する．具体的には，\seqsplit{input.addEventListener('keyup', xssIt)}を示すCallExpressionノードを受け取った場合，まずaddEventListener関数の第2引数であるイベントハンドラの関数名を取得する．ここではxssIt関数がイベントハンドラとなる．次に，xssIt関数の定義から第1パラメータの変数名を取得する．ソースコード\ref{src:example-event}の6行目のようにeという変数がそれにあたる．そして，xssIt関数のスコープ内からe変数が参照されているノードを探索する．ここでは，7行目12列目からのe変数がそれにあたる．最後に，その親ノードであるe.targetを示すMemberExpressionノードをcheckSink関数へと渡す．
+
+\ajMaru{3}のcheckSink関数では，e.targetを示すMemberExpressionノードを受け取ると親ノードであるe.target.valueを示すMemberExpressionノードをcheckSink関数へ渡す．
+
+\ajMaru{4}のcheckSink関数では，e.target.valueを示すMemberExpressionノードを受け取ると親ノードであるpayload = e.target.valueを示すAssignmentExpressionノードをcheckSink関数へ渡す．
+
+\ajMaru{5}のcheckSink関数では，payload = e.target.valueを示すAssignmentExpressionノードを受け取ると，変数への代入を表しているため，変数の追跡を行うfindRefs関数へ変数名を示すpayloadを示すIdentifierノードを渡す．
+
+\ajMaru{6}と\ajMaru{9}のfindRefs関数では，payloadを示すIdentifierノードを受け取ると，payload変数が参照されているノードを探索する．結果として，2行目7列目からのpayload（\ajMaru{6}）と5行目4列目からのpayload（\ajMaru{9}）が発見される．それぞれの親ノードをcheckSink関数へと渡す．
+
+2行目7列目からのpayloadの親ノードであるeval(payload)を示すノード受け取った\ajMaru{7}のcheckSink関数では，関数実行を示すCallExpressionノードであるため，まず関数名がサニタイズ関数であるかの確認を行う．サニタイズ関数ではないので次に，関数名がSinkの定義と一致するかの確認を行う．evalはSinkの定義と一致するため，脆弱性ありとしてESLintにSinkとSourceの箇所を報告する（\ajMaru{8}）．
+
+5行目4列目からのpayloadの親ノードであるpayload = ''を示すノードを受け取った\ajMaru{10}のcheckSink関数では，変数の定義を示すVariableDeclaratorノードであるため，変数の追跡を行う．変数名であるpayloadを示すIdentifierノードを取り出しfindRefs関数へ渡す．
+
+\ajMaru{11}のfindRefs関数では，payloadを示すIdentifierノードを受け取ると，payload変数への参照を探索するが，すでにpayload変数への参照ノードは探索済みであるため，これ以上探索を続ける参照ノードなしとして終了する．
+
+\subsection{関数の追跡}
+関数が追跡される例として，SinkがevalでSourceがlocalStorageで非同期でペイロードが実行されるソースコード\ref{src:example-async}のようなサンプルを考える．最終的な検知結果は，図\ref{fig:example-async-vscode}のようになり，2行目のlocalStorage['badValue']がSourceで，6行目のeval(payload)がSinkとなる．
+
+\begin{src}{caption=eval-localStorage\_asyncサンプル,label=src:example-async}
+setTimeout(function () {
+  trigger(localStorage['badValue']);
+}, 10);
+
+function trigger(payload) {
+  eval(payload);
+}
+\end{src}
+
+\begin{figure}[tbp]
+  \begin{center}
+    \includegraphics[scale=0.6]{05/example-async.png}\\
+    \caption{eval-localstorage\_asyncサンプルの検知結果}
+    \label{fig:example-async-vscode}
+  \end{center}
+\end{figure}
+
+localStorageのSourceを探索したログを図\ref{fig:example-async_localStorage}に示す．まず\ajMaru{1}のfindRefs関数によってグローバルスコープからlocalStorage変数が探索され，結果としてソースコード\ref{src:example-async}の2行目10列目からのlocalStorageを示すIdentifierノードが得られる．そして，親ノードであるlocalStorage['badValue']を示すMemberExpressionノードをcheckSink関数へ渡す．
+
+\ajMaru{2}のcheckSink関数では，localStorage['badValue']を示すMemberExpressionノードを受け取ると，親ノードであるtrigger(localStorage['badValue'])を示すCallExpressionノードをcheckSink関数へ渡す．
+
+\ajMaru{3}のcheckSink関数では，trigger(localStorage['badValue'])を示すCallExpressionノードを受け取ると，まずサニタイズ関数であるかの確認を行う．サニタイズ関数ではないため，次にSinkやPromiseであるかの確認を
+行う．どちらでもないため，その次に関数の追跡を行う．getDefParam関数にノードを渡す．
+
+\ajMaru{4}のgetDefParam関数では，受け取ったtrigger(localStorage['badValue'])を示すCallExpressionノードから関数の定義を参照し，Source由来の値が格納されるパラメータが参照されているノードを探索する．この場合，trigger関数の第1引数にSourceの値が利用されているため，trigger関数の定義を確認する．その結果，第1引数の値は5行目17列目からの第1パラメータのpayload変数に格納されることがわかる．そして，そのpayload変数を示すIdentifierノードをfindRefs関数へ渡し，参照されているノードを探索する．
+
+\ajMaru{5}のfindRefs関数では，受け取ったpayload変数が参照されているノードをそのスコープから探索する．その結果，6行目7列目にpayload変数が参照されていることがわかる．その親ノードであるeval(payload)を示すCallExpressionノードをcheckSink関数へ渡す．
+
+\ajMaru{6}のcheckSink関数では，受け取ったeval(payload)を示すノードがCallExpressionノードであるため，まずサニタイズ関数であるかの確認が行われる．サニタイズ関数の定義には一致しないため，次にSinkであるかの確認を行う．関数名であるevalはSinkの定義と一致するためESLintに脆弱性ありとしてSinkとSourceの箇所を報告する（\ajMaru{7}）．
+
+\begin{figure}[tbp]
+  \begin{center}
+    \includegraphics[height=\textheight]{05/example-async_localStorage.pdf}\\
+    \caption{localStorageの探索ログ}
+    \label{fig:example-async_localStorage}
+  \end{center}
+\end{figure}

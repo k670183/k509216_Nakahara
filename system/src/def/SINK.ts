@@ -1,0 +1,30 @@
+export const SINK = {
+  callExpression: [
+    '^(window\\.|globalThis\\.)?(document\\.)?location\\.assign$',
+    '^(window\\.|globalThis\\.)?(document\\.)?location\\.replace$',
+    '^(window\\.|globalThis\\.)?document\\.write$',
+    '^(window\\.|globalThis\\.)?document\\.writeln$',
+    '^(window\\.|globalThis\\.)?eval$',
+    '^(window\\.|globalThis\\.)?setTimeout$',
+    '^(window\\.|globalThis\\.)?.+\\.open$', //XMLHttpRequestObject
+    '^(window\\.|globalThis\\.)?open$',
+    '^(window\\.|globalThis\\.)?fetch$',
+    '^(window\\.|globalThis\\.)?.+\\.createContextualFragment$',
+    '^(window\\.|globalThis\\.)?.+\\.addEventListener$',
+    '^(window\\.|globalThis\\.)?.+\\.setAttribute$',
+    '^(window\\.|globalThis\\.)?.+\\.setAttributeNS$',
+    '\\.insertAdjacentHTML$',
+  ],
+  assignmentExpression: [
+    'innerHTML',
+    'outerHTML',
+    'action',
+    'location',
+    'src',
+    'href',
+    'data',
+    'formAction',
+    'value',
+  ],
+  newExpression: ['Function'],
+};
